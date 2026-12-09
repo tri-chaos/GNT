@@ -240,8 +240,10 @@
     }
 
     /**
-     * 画面ロック：全画面＆横画面固定（メッセージなし・即時実行）
+     * 画面ロック：全画面＆初期化した横画面方向で完全固定（上下反転回転を防止）
      */
+    let lockedOrientationType = null;
+
     async function lockLandscapeFullscreen() {
       try {
         const docEl = document.documentElement;
@@ -249,10 +251,22 @@
           await docEl.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
         }
         if (screen.orientation && screen.orientation.lock) {
-          await screen.orientation.lock('landscape').catch(() => {});
+          if (!lockedOrientationType) {
+            const currentType = screen.orientation.type || '';
+            lockedOrientationType = currentType.startsWith('landscape') ? currentType : 'landscape-primary';
+          }
+          await screen.orientation.lock(lockedOrientationType).catch(() => {
+            screen.orientation.lock('landscape-primary').catch(() => {});
+          });
         }
       } catch (e) {}
     }
+
+    document.addEventListener('fullscreenchange', () => {
+      if (document.fullscreenElement) {
+        lockLandscapeFullscreen();
+      }
+    });
 
     window.addEventListener('load', () => {
       lockLandscapeFullscreen();
