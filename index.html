@@ -107,17 +107,6 @@
       animation: stringVibrate 0.28s ease-out;
     }
 
-    /* 縦画面警告オーバーレイ（Xiaomi 17Tを横向きにするよう案内） */
-    #portrait-warning {
-      display: none;
-    }
-
-    @media screen and (orientation: portrait) {
-      #portrait-warning {
-        display: flex;
-      }
-    }
-
     /* カスタムスクロールバー非表示 */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -127,22 +116,10 @@
       scrollbar-width: none;
     }
   </style>
+  <!-- PWA Manifest（Data URIで単一HTMLでも即時認識） -->
+  <link id="pwa-manifest" rel="manifest" href="" />
 </head>
 <body class="flex flex-col justify-between select-none">
-
-  <!-- 縦画面時の回転案内モーダル -->
-  <div id="portrait-warning" class="fixed inset-0 z-50 bg-stone-950/95 backdrop-blur-md flex-col items-center justify-center p-6 text-center">
-    <div class="w-16 h-16 mb-4 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center animate-bounce">
-      <svg class="w-8 h-8 text-amber-400 rotate-90" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
-        <line x1="12" y1="18" x2="12.01" y2="18"></line>
-      </svg>
-    </div>
-    <h2 class="text-xl font-bold text-stone-100 mb-2">Xiaomi 17Tを横画面にしてください</h2>
-    <p class="text-sm text-stone-400 max-w-xs leading-relaxed">
-      実物のギターネックと同じ比率でコード練習を行うため、端末を横向き（ランドスケープ）にして全画面でご利用ください。
-    </p>
-  </div>
 
   <!-- ===================================================================== -->
   <!-- 1. 画面上部：リアルギターネック領域（太め72%・フレット番号なし）       -->
@@ -225,24 +202,96 @@
         <span class="text-sm tracking-wide">STRUM</span>
         <span class="text-[10px] font-bold opacity-85">じゃら〜ん♪</span>
       </button>
-
-      <!-- 全画面表示切替ボタン -->
-      <button id="btn-fullscreen" title="全画面表示"
-              class="h-full px-3 rounded-2xl bg-stone-900 border border-stone-700 text-stone-300 hover:text-white flex flex-col items-center justify-center active:scale-95 transition">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
-        </svg>
-        <span class="text-[9px] font-bold">全画面</span>
-      </button>
     </section>
   </main>
 
-  <!-- トースト通知（alert代替） -->
-  <div id="toast-msg" class="fixed top-3 left-1/2 -translate-x-1/2 z-50 px-4 py-1.5 rounded-full bg-stone-900/95 border border-amber-500/50 text-amber-300 text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-opacity duration-200">
-    メッセージ
-  </div>
-
   <script>
+    /**
+     * =========================================================================
+     * 0. PWA Manifest & Service Worker 動的セットアップ + 横画面全画面ロック
+     * =========================================================================
+     */
+    (function initPWAAndOrientationLock() {
+      // 1) Web App Manifest の動的生成（display: fullscreen, orientation: landscape）
+      const manifestObj = {
+        name: "Guitar Neck Trainer - Xiaomi 17T",
+        short_name: "GuitarNeck",
+        start_url: "./index.html",
+        display: "fullscreen",
+        orientation: "landscape",
+        background_color: "#120f0d",
+        theme_color: "#14110f",
+        icons: [
+          {
+            src: "data:image/svg+xml;utf8," + encodeURIComponent(
+              `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#1f140e"/><path d="M120 160h272M120 224h272M120 288h272M120 352h272" stroke="#f59e0b" stroke-width="14" stroke-linecap="round"/><circle cx="256" cy="256" r="36" fill="#fbbf24"/></svg>`
+            ),
+            sizes: "512x512",
+            type: "image/svg+xml",
+            purpose: "any maskable"
+          }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      const manifestLink = document.getElementById('pwa-manifest');
+      if (manifestLink) {
+        manifestLink.href = URL.createObjectURL(manifestBlob);
+      }
+
+      // 2) Service Worker（sw.js）の登録（HTTP/HTTPS環境で有効化）
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      // 3) 画面向きを横画面（landscape）に強制ロックする関数
+      function lockLandscape() {
+        try {
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => {});
+          }
+        } catch (e) {}
+      }
+
+      // 4) 全画面表示＋横画面完全固定の実行
+      function enforceFullscreenLandscape() {
+        try {
+          const docEl = document.documentElement;
+          if (!document.fullscreenElement && docEl.requestFullscreen) {
+            docEl.requestFullscreen({ navigationUI: 'hide' })
+              .then(() => lockLandscape())
+              .catch(() => lockLandscape());
+          } else {
+            lockLandscape();
+          }
+        } catch (e) {
+          lockLandscape();
+        }
+      }
+
+      // 起動直後に可能な範囲でロックを試行
+      lockLandscape();
+
+      // ブラウザの仕様上、全画面化は最初のタッチで発火させる（メッセージ無し・即時実行）
+      const onFirstGesture = () => {
+        enforceFullscreenLandscape();
+      };
+      window.addEventListener('pointerdown', onFirstGesture, { capture: true, passive: true });
+      window.addEventListener('touchstart', onFirstGesture, { capture: true, passive: true });
+
+      // 一度全画面が解除された場合でも再タッチで即座に全画面＋横画面固定へ復帰
+      document.addEventListener('fullscreenchange', () => {
+        if (document.fullscreenElement) {
+          lockLandscape();
+        }
+      });
+
+      // 端末の回転イベント発生時も常にlandscapeロックを再適用
+      window.addEventListener('orientationchange', lockLandscape);
+      if (screen.orientation) {
+        screen.orientation.addEventListener('change', lockLandscape);
+      }
+    })();
+
     /**
      * =========================================================================
      * 1. ギター物理定数 & Xiaomi 17T 横画面（ローコード実寸感：1〜4フレット）最適化
@@ -852,34 +901,9 @@
 
     /**
      * =========================================================================
-     * 7. 全画面表示（Fullscreen API）・お手本セット・ストロークイベント
+     * 7. お手本セット・クリア・ストロークイベント（トースト・回転警告なし）
      * =========================================================================
      */
-    function showToast(msg) {
-      const toast = document.getElementById('toast-msg');
-      toast.textContent = msg;
-      toast.classList.remove('opacity-0');
-      setTimeout(() => {
-        toast.classList.add('opacity-0');
-      }, 2200);
-    }
-
-    async function toggleFullScreen() {
-      try {
-        if (!document.fullscreenElement) {
-          await document.documentElement.requestFullscreen();
-          if (screen.orientation && screen.orientation.lock) {
-            screen.orientation.lock('landscape').catch(() => {});
-          }
-          showToast('全画面モードに切り替えました');
-        } else {
-          await document.exitFullscreen();
-        }
-      } catch (err) {
-        showToast('ブラウザの「ホーム画面に追加」で完全全画面PWAになります');
-      }
-    }
-
     window.addEventListener('DOMContentLoaded', () => {
       buildFretboard();
       buildChordButtons();
@@ -903,10 +927,7 @@
         userPressedFrets = [0, 0, 0, 0, 0, 0];
         renderMarkers();
         evaluateChordMatch();
-        showToast('押弦をクリアしました');
       });
-
-      document.getElementById('btn-fullscreen').addEventListener('click', toggleFullScreen);
     });
   </script>
 </body>
