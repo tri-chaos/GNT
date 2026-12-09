@@ -224,10 +224,10 @@
         <div id="chord-buttons" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
       </div>
 
-      <!-- 右側：ストローク演奏＆クリアボタン -->
+      <!-- 右側：コード進行1つ戻る＆ストローク演奏ボタン -->
       <div class="flex items-center gap-2 shrink-0">
-        <button id="btn-clear" class="px-2.5 py-2.5 rounded-xl bg-stone-800/90 hover:bg-stone-700 active:scale-95 text-stone-300 text-xs font-bold border border-stone-600/40 shadow">
-          解除
+        <button id="btn-prev-chord" class="hidden px-2.5 py-2.5 rounded-xl bg-stone-800/90 hover:bg-stone-700 active:scale-95 text-amber-200 text-xs font-bold border border-amber-700/40 shadow">
+          ◀ 前へ
         </button>
 
         <button id="btn-strum" class="px-4 py-2.5 rounded-xl bg-gradient-to-b from-amber-500 to-amber-700 hover:from-amber-400 hover:to-amber-600 active:scale-95 text-stone-950 font-black text-sm tracking-wide shadow-lg shadow-amber-900/50 border border-amber-300/50 flex items-center gap-1.5">
@@ -264,7 +264,6 @@
         initialLandscapeType = currentType;
       }
 
-      // 最初の横向きと逆の横向き（例: landscape-primary に対し landscape-secondary）になったら180度反転して物理位置を維持
       if (initialLandscapeType && currentType.startsWith('landscape') && currentType !== initialLandscapeType) {
         root.classList.add('counter-flip-180');
         isCounterFlipped = true;
@@ -385,7 +384,7 @@
      */
     const CHORDS = {
       'C':     { sub: 'MAJOR', frets: [0, 1, 0, 2, 3, -1], fingers: [0, 1, 0, 2, 3, 0] },
-      'G':     { sub: 'MAJOR', frets: [3, 0, 0, 0, 2, 3],  fingers: [4, 0, 0, 0, 2, 3] }, // 1弦:小指(4), 5弦:中指(2), 6弦:薬指(3)
+      'G':     { sub: 'MAJOR', frets: [3, 0, 0, 0, 2, 3],  fingers: [4, 0, 0, 0, 2, 3] },
       'D':     { sub: 'MAJOR', frets: [2, 3, 2, 0, -1, -1],fingers: [2, 3, 1, 0, 0, 0] },
       'Em':    { sub: 'MINOR', frets: [0, 0, 0, 2, 2, 0],  fingers: [0, 0, 0, 3, 2, 0] },
       'Am':    { sub: 'MINOR', frets: [0, 1, 2, 2, 0, -1], fingers: [0, 1, 3, 2, 0, 0] },
@@ -399,15 +398,24 @@
     };
 
     /**
-     * よくあるコードチェンジ（進行パターン）定義
+     * よくあるコードチェンジ（進行パターン）全15種
      */
     const PROGRESSIONS = [
-      { id: 'royal',  name: '王道 (C-G-Am-F)',    chords: ['C', 'G', 'Am', 'F'] },
-      { id: 'canon',  name: 'カノン (C-G-Am-Em)', chords: ['C', 'G', 'Am', 'Em'] },
-      { id: 'pop',    name: '定番 (G-Em-C-D)',    chords: ['G', 'Em', 'C', 'D'] },
-      { id: 'minor',  name: '哀愁 (Am-F-C-G)',    chords: ['Am', 'F', 'C', 'G'] },
-      { id: 'f_prac', name: 'F練習 (C-F-G-C)',    chords: ['C', 'F', 'G', 'C'] },
-      { id: 'rock',   name: 'ロック (E-A-D-A)',   chords: ['E', 'A', 'D', 'A'] }
+      { id: 'royal',    name: '王道 (C-G-Am-F)',          chords: ['C', 'G', 'Am', 'F'] },
+      { id: 'royal7',   name: '王道Fmaj7 (C-G-Am-Fmaj7)', chords: ['C', 'G', 'Am', 'Fmaj7'] },
+      { id: 'canon',    name: 'カノン (C-G-Am-Em)',       chords: ['C', 'G', 'Am', 'Em'] },
+      { id: 'canon6',   name: 'カノンフル (C-G-Am-Em-F-C-Dm-G)', chords: ['C', 'G', 'Am', 'Em', 'F', 'C', 'Dm', 'G'] },
+      { id: 'komuro',   name: '小室進行 (Am-F-G-C)',      chords: ['Am', 'F', 'G', 'C'] },
+      { id: 'pop_g',    name: 'アコギ定番 (G-Em-C-D)',    chords: ['G', 'Em', 'C', 'D'] },
+      { id: 'pop_g2',   name: 'J-POP定番 (G-D-Em-C)',     chords: ['G', 'D', 'Em', 'C'] },
+      { id: 'cadd9',    name: '弾き語り (G-Cadd9-Em-D)',  chords: ['G', 'Cadd9', 'Em', 'D'] },
+      { id: 'minor',    name: '哀愁 (Am-F-C-G)',          chords: ['Am', 'F', 'C', 'G'] },
+      { id: 'marusa',   name: 'オシャレ循環 (Fmaj7-E-Am-C)', chords: ['Fmaj7', 'E', 'Am', 'C'] },
+      { id: 'f_prac',   name: 'F克服 (C-F-G-C)',          chords: ['C', 'F', 'G', 'C'] },
+      { id: 'cycle',    name: '循環 (C-Am-Dm-G7)',        chords: ['C', 'Am', 'Dm', 'G7'] },
+      { id: 'folk',     name: 'フォーク (C-G7-C-F)',      chords: ['C', 'G7', 'C', 'F'] },
+      { id: 'rock_e',   name: 'ロックE (E-A-D-A)',        chords: ['E', 'A', 'D', 'A'] },
+      { id: 'blues_a',  name: 'ブルースA (A-D-A-E)',      chords: ['A', 'D', 'A', 'E'] }
     ];
 
     /**
@@ -639,8 +647,7 @@
           clearAllPressedFrets();
 
           if (activeProgression && !isAutoPlaying && wasCompleted) {
-            progressionIndex = (progressionIndex + 1) % activeProgression.chords.length;
-            selectChord(activeProgression.chords[progressionIndex], true);
+            advanceProgressionStep();
           }
         }
       }, AUTO_RELEASE_DELAY_MS);
@@ -655,6 +662,22 @@
       chordCompletedInStep = false;
       userPressedFrets = [null, null, null, null, null, null];
       updateMarkersDisplay();
+    }
+
+    function hasAnyUserPressedFret() {
+      return userPressedFrets.some(f => f !== null && f > 0);
+    }
+
+    function advanceProgressionStep() {
+      if (!activeProgression) return;
+      progressionIndex = (progressionIndex + 1) % activeProgression.chords.length;
+      selectChord(activeProgression.chords[progressionIndex], true);
+    }
+
+    function prevProgressionStep() {
+      if (!activeProgression) return;
+      progressionIndex = (progressionIndex - 1 + activeProgression.chords.length) % activeProgression.chords.length;
+      selectChord(activeProgression.chords[progressionIndex], true);
     }
 
     /**
@@ -687,7 +710,7 @@
         chordCompletedInStep = true;
         if (autoStrumOnComplete && !hasTriggeredAutoStrum) {
           hasTriggeredAutoStrum = true;
-          strumCurrentChord();
+          strumCurrentChord(false);
         }
       } else {
         hasTriggeredAutoStrum = false;
@@ -842,8 +865,9 @@
 
     /**
      * 7. ストローク演奏処理
+     * @param {boolean} fromManualStrumButton - STRUMボタン直接押下時かどうか
      */
-    function strumCurrentChord() {
+    function strumCurrentChord(fromManualStrumButton = false) {
       lockLandscapeFullscreen();
       ensureAudioReady();
       const chord = CHORDS[currentChordKey];
@@ -858,6 +882,13 @@
           pluckStringSound(s, playFret, delay);
           delay += 0.036;
         }
+      }
+
+      // コード進行中かつ押弦せずにSTRUMボタンを押した場合は次のコードへ進む
+      if (fromManualStrumButton && activeProgression && !isAutoPlaying && !hasAnyUserPressedFret()) {
+        setTimeout(() => {
+          advanceProgressionStep();
+        }, 280);
       }
     }
 
@@ -922,10 +953,13 @@
       });
 
       const stepLabel = document.getElementById('prog-step-label');
+      const prevBtn = document.getElementById('btn-prev-chord');
       if (activeProgression) {
         stepLabel.textContent = `${progressionIndex + 1}/${activeProgression.chords.length}`;
+        prevBtn.classList.remove('hidden');
       } else {
         stepLabel.textContent = 'FREE';
+        prevBtn.classList.add('hidden');
       }
     }
 
@@ -957,15 +991,14 @@
       btn.className = 'shrink-0 px-2.5 py-1 rounded-md text-[10px] font-black tracking-wide bg-red-600 text-white border border-red-300 active:scale-95 transition';
 
       updateBeatUI(0);
-      strumCurrentChord();
+      strumCurrentChord(false);
 
       const intervalMs = Math.round(60000 / bpm);
       autoPlayInterval = setInterval(() => {
         beatCount = (beatCount + 1) % 4;
         if (beatCount === 0 && activeProgression) {
-          progressionIndex = (progressionIndex + 1) % activeProgression.chords.length;
-          selectChord(activeProgression.chords[progressionIndex], true);
-          strumCurrentChord();
+          advanceProgressionStep();
+          strumCurrentChord(false);
         }
         updateBeatUI(beatCount);
       }, intervalMs);
@@ -1013,7 +1046,7 @@
             stopAutoProgression();
             toggleAutoProgression();
           } else {
-            strumCurrentChord();
+            strumCurrentChord(false);
           }
         });
         progContainer.appendChild(btn);
@@ -1029,7 +1062,7 @@
           lockLandscapeFullscreen();
           ensureAudioReady();
           selectChord(key, false);
-          strumCurrentChord();
+          strumCurrentChord(false);
         });
         container.appendChild(btn);
       });
@@ -1044,13 +1077,16 @@
       const strumBtn = document.getElementById('btn-strum');
       strumBtn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
-        strumCurrentChord();
+        strumCurrentChord(true);
       });
 
-      document.getElementById('btn-clear').addEventListener('click', () => {
+      document.getElementById('btn-prev-chord').addEventListener('click', () => {
         lockLandscapeFullscreen();
-        clearAllPressedFrets();
+        ensureAudioReady();
+        prevProgressionStep();
+        strumCurrentChord(false);
       });
+
       document.getElementById('btn-auto-strum').addEventListener('click', toggleAutoStrumMode);
       document.getElementById('btn-auto-play').addEventListener('click', toggleAutoProgression);
       document.getElementById('btn-bpm').addEventListener('click', cycleBpm);
