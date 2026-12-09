@@ -1,0 +1,19 @@
+{
+"name": "Guitar Neck Trainer - Xiaomi 17T",
+"short_name": "GuitarNeck",
+"description": "Xiaomi 17T 横画面全画面専用 ギターコード練習PWAアプリ",
+"start_url": "./index.html",
+"scope": "./",
+"display": "fullscreen",
+"orientation": "landscape",
+"background_color": "#120f0d",
+"theme_color": "#14110f",
+"icons": [
+{
+"src": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%231f140e'/%3E%3Cpath d='M120 160h272M120 224h272M120 288h272M120 352h272' stroke='%23f59e0b' stroke-width='14' stroke-linecap='round'/%3E%3Ccircle cx='256' cy='256' r='36' fill='%23fbbf24'/%3E%3C/svg%3E",
+"sizes": "192x192 512x512",
+"type": "image/svg+xml",
+"purpose": "any maskable"
+}
+]
+}
