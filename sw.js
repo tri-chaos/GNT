@@ -1,4 +1,4 @@
-const CACHE_NAME = 'guitar-neck-trainer-v2';
+const CACHE_NAME = 'guitar-neck-trainer-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
