@@ -166,42 +166,45 @@
 
   <div id="app-root" class="flex flex-col justify-between bg-[#120d0a] select-none overflow-hidden">
 
-    <!-- 上部：コントロール＆コード選択パネル（高さ28%・左右反転時はflex-row-reverseで操作系を右側へ移動） -->
-    <header id="control-header" class="w-full h-[28%] bg-gradient-to-b from-[#090605] to-[#1a110b] px-3 py-1.5 flex flex-row items-center justify-between gap-2.5 border-b-2 border-[#3b2618] shadow-xl pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[max(0.35rem,env(safe-area-inset-top))]">
+    <!-- 上部：コントロール＆コード選択パネル -->
+    <header id="control-header" class="w-full shrink-0 bg-gradient-to-b from-[#090605] to-[#1a110b] px-2.5 py-1.5 flex flex-row items-center justify-between gap-2 border-b-2 border-[#3b2618] shadow-xl pl-[max(0.65rem,env(safe-area-inset-left))] pr-[max(0.65rem,env(safe-area-inset-right))] pt-[max(0.35rem,env(safe-area-inset-top))]">
       
-      <!-- 分割ボタン（右利き時：左がSTRUM・右がNOTE / 左利き反転時は左右反転）＆ ◀ 前へ -->
-      <div id="strum-control-group" class="flex flex-row items-center gap-2 shrink-0 h-full py-0.5">
-        <div id="strum-split-box" class="flex flex-row h-full w-32 rounded-xl overflow-hidden border border-amber-300/40 shadow-lg">
-          <!-- 左側（反転時は右側）：STRUM（押している間BPM＆選択ストロークで自動演奏） -->
-          <button id="btn-strum" class="flex-1 bg-gradient-to-b from-amber-400 to-amber-600 active:brightness-110 text-stone-950 font-black text-xs tracking-wide flex flex-col items-center justify-center gap-0.5 border-r border-stone-900/50 touch-none">
-            <span class="text-sm leading-none">♪</span>
+      <!-- 分割ボタン（左がSTRUM・右がNOTE / 左利き反転時は左右反転）＆ ◀ 前へ -->
+      <div id="strum-control-group" class="flex flex-row items-center gap-1.5 shrink-0">
+        <div id="strum-split-box" class="flex flex-row h-12 w-28 rounded-xl overflow-hidden border border-amber-300/40 shadow-md">
+          <!-- 左側（反転時は右側）：STRUM -->
+          <button id="btn-strum" class="flex-1 bg-gradient-to-b from-amber-400 to-amber-600 active:brightness-110 text-stone-950 font-black text-[11px] tracking-tight flex flex-col items-center justify-center gap-0.5 border-r border-stone-900/50 touch-none">
+            <span class="text-xs leading-none">♪</span>
             <span>STRUM</span>
           </button>
-          <!-- 右側（反転時は左側）：NOTE（押している間だけFREE単音弾きモード） -->
-          <button id="btn-note-hold" class="flex-1 bg-gradient-to-b from-teal-600 to-teal-800 active:brightness-110 text-white font-black text-xs tracking-wide flex flex-col items-center justify-center gap-0.5 touch-none">
-            <span class="text-sm leading-none">🎵</span>
+          <!-- 右側（反転時は左側）：NOTE -->
+          <button id="btn-note-hold" class="flex-1 bg-gradient-to-b from-teal-600 to-teal-800 active:brightness-110 text-white font-black text-[11px] tracking-tight flex flex-col items-center justify-center gap-0.5 touch-none">
+            <span class="text-xs leading-none">🎵</span>
             <span>NOTE</span>
           </button>
         </div>
 
-        <button id="btn-prev-chord" class="hidden px-2.5 py-2.5 rounded-xl bg-stone-800/90 hover:bg-stone-700 active:scale-95 text-amber-200 text-xs font-bold border border-amber-700/40 shadow">
+        <button id="btn-prev-chord" class="hidden px-2 py-2 rounded-lg bg-stone-800/90 hover:bg-stone-700 active:scale-95 text-amber-200 text-[11px] font-bold border border-amber-700/40 shadow">
           ◀ 前へ
         </button>
       </div>
 
-      <!-- モード操作ボタン群（上段：コードストローク選択＆左右反転 / 下段：自動進行＆BPM） -->
+      <!-- モード操作ボタン群（上段：AUTO＆R/L切替＆全画面 / 下段：ビート選択＆BPM） -->
       <div class="flex flex-col justify-center gap-1.5 shrink-0">
-        <div class="flex items-center gap-1.5">
-          <button id="btn-stroke-pattern" class="px-2.5 py-1 rounded-md text-[10px] font-black tracking-wide bg-amber-500/95 text-stone-950 border border-amber-200 shadow active:scale-95 transition">
-            🎸 8ビート
+        <div class="flex items-center gap-2">
+          <button id="btn-auto-play" class="px-2.5 py-1 rounded-md text-[10px] font-black tracking-wider bg-emerald-950/90 text-emerald-300 border border-emerald-600/50 active:scale-95 transition">
+            AUTO
           </button>
-          <button id="btn-flip-neck" class="px-2.5 py-1 rounded-md text-[10px] font-black tracking-wide bg-sky-500 text-stone-950 border border-sky-200 shadow active:scale-95 transition">
-            ⇄ 左右反転
+          <button id="btn-flip-neck" class="w-8 py-1 rounded-md text-[10px] font-black tracking-wide bg-sky-500 text-stone-950 border border-sky-200 shadow active:scale-95 transition text-center">
+            R
+          </button>
+          <button id="btn-fullscreen-toggle" title="全画面表示の切替" class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-stone-800 text-zinc-300 border border-zinc-600 active:scale-95 transition">
+            ⛶
           </button>
         </div>
         <div class="flex items-center gap-1.5">
-          <button id="btn-auto-play" class="flex-1 px-2.5 py-1 rounded-md text-[10px] font-black tracking-wide bg-emerald-950/90 text-emerald-300 border border-emerald-600/50 active:scale-95 transition">
-            ▶ 自動進行
+          <button id="btn-stroke-pattern" class="flex-1 px-2 py-1 rounded-md text-[10px] font-black tracking-wide bg-amber-500/95 text-stone-950 border border-amber-200 shadow active:scale-95 transition">
+            8ビート
           </button>
           <button id="btn-bpm" class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-stone-900 text-amber-300 border border-amber-700/40 active:scale-95 transition">
             BPM 80
@@ -209,23 +212,23 @@
         </div>
       </div>
 
-      <!-- 中央：コード進行＆大型化した個別コード選択ボタン（横スライド許可） -->
-      <div class="flex-1 flex flex-col justify-center gap-1.5 overflow-hidden">
+      <!-- 中央：コード進行＆個別コード選択ボタン（横スライド許可） -->
+      <div class="flex-1 flex flex-col justify-center gap-1 overflow-hidden">
         <!-- 上段：コードチェンジ進行パターン -->
         <div id="progression-buttons" class="scroll-x-area flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
 
         <!-- 下段：個別コード選択リスト -->
-        <div id="chord-buttons" class="scroll-x-area flex items-center gap-2.5 overflow-x-auto no-scrollbar py-0.5"></div>
+        <div id="chord-buttons" class="scroll-x-area flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
       </div>
 
-      <!-- 現在のコード情報＆進行ステータス枠（右利き時は右端・左利き反転時は左端） -->
-      <div class="flex items-center gap-2.5 shrink-0 bg-black/55 border border-amber-900/40 rounded-xl px-2.5 py-1.5">
-        <div class="flex flex-col items-center justify-center min-w-[3.4rem]">
-          <span id="current-chord-name" class="text-2xl sm:text-3xl font-black text-amber-400 leading-none tracking-tight">C</span>
-          <span id="current-chord-sub" class="text-[9px] text-amber-200/70 font-bold mt-0.5">MAJOR</span>
+      <!-- 現在のコード情報＆進行ステータス枠 -->
+      <div class="flex items-center gap-2 shrink-0 bg-black/55 border border-amber-900/40 rounded-xl px-2 py-1">
+        <div class="flex flex-col items-center justify-center min-w-[3.1rem]">
+          <span id="current-chord-name" class="text-xl sm:text-2xl font-black text-amber-400 leading-none tracking-tight">C</span>
+          <span id="current-chord-sub" class="text-[8px] text-amber-200/70 font-bold mt-0.5">MAJOR</span>
         </div>
 
-        <div class="h-9 w-[1px] bg-amber-900/40"></div>
+        <div class="h-8 w-[1px] bg-amber-900/40"></div>
 
         <!-- 6弦〜1弦 ミュート/開放インジケーター -->
         <div class="flex flex-col gap-1">
@@ -235,26 +238,26 @@
             <span class="w-2 h-2 rounded-full bg-amber-950 border border-amber-700/40 transition-colors" data-beat="1"></span>
             <span class="w-2 h-2 rounded-full bg-amber-950 border border-amber-700/40 transition-colors" data-beat="2"></span>
             <span class="w-2 h-2 rounded-full bg-amber-950 border border-amber-700/40 transition-colors" data-beat="3"></span>
-            <span id="prog-step-label" class="text-[10px] font-bold text-amber-300/80 ml-1">FREE</span>
+            <span id="prog-step-label" class="text-[9px] font-bold text-amber-300/80 ml-1">CHORD</span>
           </div>
         </div>
       </div>
     </header>
 
-    <!-- 下部：実物構造のギターネック（画面高さの72%・下端ジェスチャー誤爆防止のバインディング余白強化） -->
-    <main id="neck-wrapper" class="relative w-full h-[72%] flex flex-col bg-[#160d08] shadow-2xl pb-[max(28px,env(safe-area-inset-bottom))] px-[max(12px,env(safe-area-inset-left))]">
+    <!-- 下部：実物構造のギターネック（適正幅 max-h-[250px] に調整し、下詰め配置） -->
+    <main id="neck-wrapper" class="relative w-full flex-1 flex flex-col justify-end bg-[#120a06] shadow-2xl pb-[env(safe-area-inset-bottom)] min-h-0">
       
-      <!-- ローズウッド指板本体（タッチ領域） -->
-      <div id="fretboard" class="rosewood-board relative w-full h-full flex overflow-hidden rounded-t-md border-b-[3px] border-[#4e3222]">
+      <!-- ローズウッド指板本体（タッチ領域：広すぎない実物スケール感の高さに制限） -->
+      <div id="fretboard" class="rosewood-board relative w-full h-full max-h-[250px] flex overflow-hidden border-t-2 border-[#4e3222]">
         
         <!-- 3フレット インレイ（実物同様の丸ドット） -->
         <div id="inlay-layer" class="absolute inset-0 pointer-events-none z-0"></div>
 
-        <!-- フレット区切り線＆ナット -->
+        <!-- フレット区切り線＆ナット（フレット番号なしのリアル仕様） -->
         <div id="fret-grid" class="relative w-full h-full flex z-10 pointer-events-none"></div>
 
-        <!-- 6本の弦と押弦ガイド・タッチマーカー（6弦が上、1弦が下） -->
-        <div id="strings-layer" class="absolute inset-0 flex flex-col justify-between py-3 z-20 pointer-events-none"></div>
+        <!-- 6本の弦と押弦ガイド・タッチマーカー（6弦が上、1弦が下・上下端余白を実物通りにスリム化） -->
+        <div id="strings-layer" class="absolute inset-0 flex flex-col justify-between py-0.5 z-20 pointer-events-none"></div>
 
         <!-- セーハ（バレーコード）連結バー表示レイヤー -->
         <div id="barre-layer" class="absolute inset-0 z-25 pointer-events-none"></div>
@@ -266,20 +269,8 @@
 
   <script>
     /**
-     * ブラウザ標準のピンチ・エッジスワイプ抑止（横スクロール領域内のスライドは許可）
+     * ブラウザ標準のピンチ・横スクロール抑止（横スクロール領域内のスライドは許可）
      */
-    document.addEventListener('touchstart', (e) => {
-      if (e.target && e.target.closest('.scroll-x-area')) {
-        return;
-      }
-      if (e.touches && e.touches.length > 0) {
-        const t = e.touches[0];
-        if (t.clientY > window.innerHeight - 28 || t.clientX < 20 || t.clientX > window.innerWidth - 20) {
-          if (e.cancelable) e.preventDefault();
-        }
-      }
-    }, { passive: false });
-
     document.addEventListener('touchmove', (e) => {
       if (e.target && e.target.closest('.scroll-x-area')) {
         return;
@@ -301,7 +292,7 @@
     }
 
     /**
-     * 画面ロック：全画面＆横画面固定 ＋ OS側の逆向き回転に対する物理カウンター補正
+     * 画面向きガード（ブラウザを勝手に全画面ロックして閉じられなくなるのを防止）
      */
     let initialLandscapeType = null;
     let isCounterFlipped = false;
@@ -324,99 +315,226 @@
       }
     }
 
-    async function lockLandscapeFullscreen() {
+    function tryLockOrientationOnly() {
       try {
-        const docEl = document.documentElement;
-        if (!document.fullscreenElement && docEl.requestFullscreen) {
-          await docEl.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
-        }
         if (screen.orientation && screen.orientation.lock) {
           const target = initialLandscapeType || 'landscape-primary';
-          await screen.orientation.lock(target).catch(() => {});
+          screen.orientation.lock(target).catch(() => {});
         }
       } catch (e) {}
       applyOrientationGuard();
     }
 
+    async function toggleFullscreenManual() {
+      const btn = document.getElementById('btn-fullscreen-toggle');
+      try {
+        if (!document.fullscreenElement) {
+          if (document.documentElement.requestFullscreen) {
+            await document.documentElement.requestFullscreen();
+          }
+          tryLockOrientationOnly();
+          if (btn) btn.classList.add('text-amber-300', 'border-amber-400');
+        } else {
+          if (document.exitFullscreen) {
+            await document.exitFullscreen();
+          }
+          if (btn) btn.classList.remove('text-amber-300', 'border-amber-400');
+        }
+      } catch (e) {}
+    }
+
     if (screen.orientation) {
-      screen.orientation.addEventListener('change', () => {
-        applyOrientationGuard();
-        lockLandscapeFullscreen();
-      });
+      screen.orientation.addEventListener('change', applyOrientationGuard);
     }
     window.addEventListener('resize', applyOrientationGuard);
     document.addEventListener('fullscreenchange', () => {
+      const btn = document.getElementById('btn-fullscreen-toggle');
+      if (!btn) return;
       if (document.fullscreenElement) {
-        lockLandscapeFullscreen();
+        btn.classList.add('text-amber-300', 'border-amber-400');
+      } else {
+        btn.classList.remove('text-amber-300', 'border-amber-400');
       }
     });
 
     window.addEventListener('load', () => {
       applyOrientationGuard();
-      lockLandscapeFullscreen();
+      tryLockOrientationOnly();
     });
 
     /**
-     * 1. 安定・高速 Web Audio API ギター音源エンジン
+     * 1. 透明感重視・クリスタルアコースティックギター音源エンジン（和音クリップノイズ完全防止）
      */
-    let audioCtx = null;
+    let guitarAudioCtx = null;
+    let guitarMasterGain = null;
+    let guitarCompressor = null;
+    let guitarConvolver = null;
+    let guitarBodyFilter = null;
+    let audioInitialized = false;
     const OPEN_MIDI = [64, 59, 55, 50, 45, 40]; // 1弦(E4) 〜 6弦(E2)
 
     function ensureAudioReady() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) {
-          audioCtx = new AudioContextClass();
+      if (!audioInitialized) {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          guitarAudioCtx = new AudioContextClass();
+
+          guitarCompressor = guitarAudioCtx.createDynamicsCompressor();
+          guitarCompressor.threshold.setValueAtTime(-14, guitarAudioCtx.currentTime);
+          guitarCompressor.knee.setValueAtTime(12, guitarAudioCtx.currentTime);
+          guitarCompressor.ratio.setValueAtTime(6, guitarAudioCtx.currentTime);
+          guitarCompressor.attack.setValueAtTime(0.003, guitarAudioCtx.currentTime);
+          guitarCompressor.release.setValueAtTime(0.18, guitarAudioCtx.currentTime);
+
+          guitarMasterGain = guitarAudioCtx.createGain();
+          guitarMasterGain.gain.value = 0.85;
+
+          const bodyLowPeak = guitarAudioCtx.createBiquadFilter();
+          bodyLowPeak.type = 'peaking';
+          bodyLowPeak.frequency.value = 215;
+          bodyLowPeak.Q.value = 1.2;
+          bodyLowPeak.gain.value = 2.4;
+
+          const harshCut = guitarAudioCtx.createBiquadFilter();
+          harshCut.type = 'peaking';
+          harshCut.frequency.value = 3400;
+          harshCut.Q.value = 1.5;
+          harshCut.gain.value = -4.0;
+
+          const airShelf = guitarAudioCtx.createBiquadFilter();
+          airShelf.type = 'highshelf';
+          airShelf.frequency.value = 5500;
+          airShelf.gain.value = 1.8;
+
+          guitarConvolver = guitarAudioCtx.createConvolver();
+          const irSeconds = 1.65;
+          const irLength = Math.floor(guitarAudioCtx.sampleRate * irSeconds);
+          const irBuffer = guitarAudioCtx.createBuffer(2, irLength, guitarAudioCtx.sampleRate);
+          for (let ch = 0; ch < 2; ch++) {
+            const data = irBuffer.getChannelData(ch);
+            for (let i = 0; i < irLength; i++) {
+              const t = i / guitarAudioCtx.sampleRate;
+              const decay = Math.exp(-t * 3.2);
+              data[i] = (Math.random() * 2 - 1) * decay * 0.25;
+            }
+          }
+          guitarConvolver.buffer = irBuffer;
+
+          const wetGain = guitarAudioCtx.createGain();
+          wetGain.gain.value = 0.24;
+
+          const dryGain = guitarAudioCtx.createGain();
+          dryGain.gain.value = 0.90;
+
+          guitarBodyFilter = bodyLowPeak;
+          bodyLowPeak.connect(harshCut);
+          harshCut.connect(airShelf);
+          airShelf.connect(dryGain);
+          airShelf.connect(guitarConvolver);
+          guitarConvolver.connect(wetGain);
+
+          dryGain.connect(guitarCompressor);
+          wetGain.connect(guitarCompressor);
+          guitarCompressor.connect(guitarMasterGain);
+          guitarMasterGain.connect(guitarAudioCtx.destination);
+
+          audioInitialized = true;
+        } catch (e) {
+          console.warn('Audio init skipped:', e);
         }
       }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
+      if (guitarAudioCtx && guitarAudioCtx.state === 'suspended') {
+        guitarAudioCtx.resume().catch(() => {});
       }
     }
 
-    function midiToFreq(midi) {
-      return 440 * Math.pow(2, (midi - 69) / 12);
-    }
-
-    function pluckStringSound(stringIdx, fret, delaySec = 0) {
+    function pluckStringSound(stringIdx, fret, delaySec = 0, gainScale = 1.0) {
       ensureAudioReady();
-      if (!audioCtx) return;
+      if (!guitarAudioCtx || !guitarBodyFilter) return;
 
-      const now = audioCtx.currentTime + delaySec;
-      const freq = midiToFreq(OPEN_MIDI[stringIdx] + fret);
+      const midiNumber = OPEN_MIDI[stringIdx] + fret;
+      const sampleRate = guitarAudioCtx.sampleRate;
+      const freq = 440 * Math.pow(2, (midiNumber - 69) / 12);
+      const period = sampleRate / freq;
+      const periodInt = Math.max(2, Math.floor(period));
+      const frac = period - periodInt;
 
-      const osc1 = audioCtx.createOscillator();
-      const osc2 = audioCtx.createOscillator();
-      const filter = audioCtx.createBiquadFilter();
-      const gain = audioCtx.createGain();
+      const durationSec = midiNumber < 55 ? 2.5 : 2.0;
+      const totalSamples = Math.floor(sampleRate * durationSec);
+      const buffer = guitarAudioCtx.createBuffer(1, totalSamples, sampleRate);
+      const out = buffer.getChannelData(0);
 
-      osc1.type = 'triangle';
-      osc1.frequency.setValueAtTime(freq, now);
+      const delayLine = new Float32Array(periodInt + 2);
+      const pluckPos = Math.max(1, Math.floor(periodInt * 0.25));
 
-      osc2.type = 'sawtooth';
-      osc2.frequency.setValueAtTime(freq, now);
+      const excitation = new Float32Array(periodInt);
+      for (let i = 0; i < periodInt; i++) {
+        const win = Math.sin((Math.PI * i) / periodInt);
+        const softNoise = (Math.random() * 2 - 1) * 0.22;
+        const fundamental = Math.sin((2 * Math.PI * i) / periodInt) * 0.74;
+        const secondHarm = Math.sin((4 * Math.PI * i) / periodInt) * 0.20;
+        excitation[i] = (softNoise + fundamental + secondHarm) * win;
+      }
 
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(Math.min(freq * 6.5, 4200), now);
-      filter.frequency.exponentialRampToValueAtTime(Math.max(freq * 1.4, 260), now + 1.1);
+      for (let i = 0; i < periodInt; i++) {
+        const delayed = i >= pluckPos ? excitation[i - pluckPos] : 0;
+        delayLine[i] = excitation[i] - 0.50 * delayed;
+      }
 
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.24, now + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.8);
+      const brightness = midiNumber < 52 ? 0.50 : 0.46;
+      const loopGain = midiNumber < 52
+        ? Math.pow(0.0012, 1 / (freq * 2.5))
+        : Math.pow(0.001, 1 / (freq * 2.0));
 
-      const osc2Gain = audioCtx.createGain();
-      osc2Gain.gain.setValueAtTime(0.32, now);
+      let ptr = 0;
+      let prevFiltered = 0;
+      let dcX1 = 0, dcY1 = 0;
 
-      osc1.connect(filter);
-      osc2.connect(osc2Gain);
-      osc2Gain.connect(filter);
-      filter.connect(gain);
-      gain.connect(audioCtx.destination);
+      for (let i = 0; i < totalSamples; i++) {
+        const nextPtr = (ptr + 1) % periodInt;
+        const nextNextPtr = (ptr + 2) % periodInt;
 
-      osc1.start(now);
-      osc2.start(now);
-      osc1.stop(now + 1.85);
-      osc2.stop(now + 1.85);
+        const sample0 = delayLine[ptr];
+        const sample1 = delayLine[nextPtr];
+        const interpSample = sample0 * (1 - frac) + sample1 * frac;
+
+        const nextSample = sample1 * (1 - frac) + delayLine[nextNextPtr] * frac;
+        const lp = (brightness * interpSample + (1 - brightness) * nextSample) * loopGain;
+
+        const filtered = 0.78 * lp + 0.22 * prevFiltered;
+        prevFiltered = filtered;
+
+        delayLine[ptr] = filtered;
+        ptr = nextPtr;
+
+        const dcOut = interpSample - dcX1 + 0.995 * dcY1;
+        dcX1 = interpSample;
+        dcY1 = dcOut;
+
+        const attackEnv = i < sampleRate * 0.008 ? (i / (sampleRate * 0.008)) : 1.0;
+        const releaseEnv = i > totalSamples - sampleRate * 0.16
+          ? Math.max(0, (totalSamples - i) / (sampleRate * 0.16))
+          : 1.0;
+
+        out[i] = dcOut * attackEnv * releaseEnv;
+      }
+
+      let peak = 0;
+      for (let i = 0; i < totalSamples; i++) {
+        const abs = Math.abs(out[i]);
+        if (abs > peak) peak = abs;
+      }
+      const bassBoost = midiNumber < 55 ? Math.min(1.18, 0.96 + (55 - midiNumber) * 0.015) : 0.92;
+      const normFactor = peak > 0 ? (0.48 * bassBoost * gainScale) / peak : 1.0;
+      for (let i = 0; i < totalSamples; i++) {
+        out[i] *= normFactor;
+      }
+
+      const source = guitarAudioCtx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(guitarBodyFilter);
+      source.start(guitarAudioCtx.currentTime + delaySec);
 
       setTimeout(() => {
         const strEl = document.getElementById(`string-wire-${stringIdx}`);
@@ -468,38 +586,36 @@
     ];
 
     /**
-     * コードストロークパターン定義（OFF + 各種リズムパターン）
-     * subdiv: 1拍あたりのステップ数（4分音符=1, 8分音符=2, 16分音符=4）
-     * steps: 1小節(4拍)のアクション配列（'D'=ダウン, 'U'=アップ, '-'=休符, 'ARP_*'=アルペジオ）
+     * 自然なギターストロークパターン定義
      */
     const STROKE_PATTERNS = [
       {
         id: '8beat',
-        label: '🎸 8ビート',
+        label: '8ビート',
         subdiv: 2,
         steps: ['D', '-', 'D', 'U', '-', 'U', 'D', 'U']
       },
       {
         id: 'down4',
-        label: '🎸 4分ダウン',
+        label: '4分ダウン',
         subdiv: 1,
         steps: ['D', 'D', 'D', 'D']
       },
       {
         id: '16beat',
-        label: '🎸 16ビート',
+        label: '16ビート',
         subdiv: 4,
-        steps: ['D', '-', '-', '-', 'D', '-', 'U', '-', '-', '-', 'U', '-', 'D', '-', 'U', '-']
+        steps: ['D', '-', 'D', 'U', 'D', '-', 'D', 'U', '-', 'U', 'D', 'U', 'D', '-', 'D', 'U']
       },
       {
         id: 'arpeggio',
-        label: '🎸 アルペジオ',
+        label: 'アルペジオ',
         subdiv: 2,
         steps: ['ARP_BASS', 'ARP_3', 'ARP_2', 'ARP_1', 'ARP_2', 'ARP_3', 'ARP_2', 'ARP_1']
       },
       {
         id: 'off',
-        label: '🔇 ストローク OFF',
+        label: 'ストロークOFF',
         subdiv: 1,
         steps: ['-', '-', '-', '-']
       }
@@ -537,17 +653,16 @@
     let currentChordKey = 'C';
     let savedChordBeforeNoteHold = 'C';
     let userPressedFrets = [null, null, null, null, null, null];
+    // 各ポインター(指)が押さえているフレットマップ: pointerId -> { fret, strings: Set<number> }
     const activePointers = new Map();
     const pointerSwipeFret = new Map();
     const pointerLastPickStr = new Map();
     let autoReleaseTimer = null;
     const AUTO_RELEASE_DELAY_MS = 350;
 
-    // 初期状態：右利き構え（ナットが右・6弦が上）
+    // 初期状態：右利き構え（R・ナットが右・6弦が上）
     let isNeckMirrored = true;
-    // NOTEボタン（単音弾きホールド）が押されている間 true（この間だけFREE PLAYになる）
     let isNoteHoldActive = false;
-    // STRUMボタン（リズムストロークホールド）のタイマー管理
     let strumHoldTimer = null;
     let strumHoldStep = 0;
     let isStrumHolding = false;
@@ -556,17 +671,17 @@
     let hasTriggeredAutoStrum = false;
     let chordCompletedInStep = false;
 
-    // コード進行＆メトロノーム（サブステップティック）状態
+    // コード進行＆メトロノーム状態（押弦成功で1拍目スタート・未押弦時は一時停止）
     let activeProgression = null;
     let progressionIndex = 0;
     let isAutoPlaying = false;
+    let isAutoBeatRunning = false;
     let bpm = 80;
-    let beatCount = 0;
     let autoTickCount = 0;
     let autoPlayInterval = null;
 
     /**
-     * 4. 指板DOMの構築（上から6弦→1弦、ナット左右反転対応）
+     * 指板DOMの初期化構築
      */
     function buildFretboardDOM() {
       const header = document.getElementById('control-header');
@@ -591,95 +706,113 @@
       }
 
       const fretGrid = document.getElementById('fret-grid');
-      fretGrid.innerHTML = '';
-
-      const cols = [];
-
-      const nutCol = document.createElement('div');
-      nutCol.style.width = `${NUT_WIDTH_PCT}%`;
-      nutCol.className = `relative h-full flex flex-col justify-between items-center py-2 bg-black/35 ${isNeckMirrored ? 'border-l-[6px] border-[#e8e0d0]' : 'border-r-[6px] border-[#e8e0d0]'}`;
-      nutCol.innerHTML = `
-        <span class="text-[10px] font-black tracking-widest text-amber-200/70">OPEN</span>
-        <div class="guitar-nut absolute top-0 bottom-0 ${isNeckMirrored ? 'left-0' : 'right-0'} w-2.5"></div>
-        <span class="text-[10px] font-bold text-amber-200/50">0</span>
-      `;
-      cols.push(nutCol);
-
-      fretColRatios.forEach((ratio, idx) => {
-        const fretNum = idx + 1;
-        const col = document.createElement('div');
-        col.style.width = `${ratio}%`;
-        col.className = 'relative h-full flex flex-col justify-between items-center py-1.5';
-        col.innerHTML = `
-          <span class="text-[10px] font-bold text-amber-100/35">${fretNum}</span>
-          <div class="fret-wire absolute top-0 bottom-0 ${isNeckMirrored ? 'left-0' : 'right-0'} w-[3px]"></div>
-          <span class="text-[11px] font-black text-amber-100/50">${fretNum}F</span>
-        `;
-        cols.push(col);
-      });
-
-      if (isNeckMirrored) {
-        cols.reverse();
-      }
-      cols.forEach(c => fretGrid.appendChild(c));
-
-      // 3フレット インレイ描画
       const inlayLayer = document.getElementById('inlay-layer');
-      const fret3Left = getFretCenterPct(3);
-      inlayLayer.innerHTML = `
-        <div class="inlay-dot absolute w-5 h-5 rounded-full -translate-x-1/2 -translate-y-1/2 opacity-80" style="left: ${fret3Left}%; top: 50%;"></div>
-      `;
-
-      // 6本の弦と押弦ガイド・タッチマーカー（上から6弦[idx=5] → 下が1弦[idx=0]）
       const stringsLayer = document.getElementById('strings-layer');
+
+      fretGrid.innerHTML = '';
+      inlayLayer.innerHTML = '';
       stringsLayer.innerHTML = '';
 
-      for (let s = 5; s >= 0; s--) {
+      if (isNeckMirrored) {
+        for (let f = TOTAL_FRETS; f >= 1; f--) {
+          const fretCell = document.createElement('div');
+          fretCell.style.width = `${fretColRatios[f - 1]}%`;
+          fretCell.className = 'h-full relative shrink-0 flex items-center justify-center';
+
+          const wire = document.createElement('div');
+          wire.className = 'fret-wire w-[4px] h-full absolute left-0 top-0';
+          fretCell.appendChild(wire);
+
+          fretGrid.appendChild(fretCell);
+        }
+
+        const openCell = document.createElement('div');
+        openCell.style.width = `${NUT_WIDTH_PCT}%`;
+        openCell.className = 'h-full relative flex items-center justify-center bg-black/45 shrink-0';
+        openCell.innerHTML = `<span class="text-[11px] font-black tracking-widest text-amber-200/75 -rotate-90">OPEN</span>`;
+        const nutBar = document.createElement('div');
+        nutBar.className = 'guitar-nut w-[10px] h-full absolute left-0 top-0';
+        openCell.appendChild(nutBar);
+        fretGrid.appendChild(openCell);
+      } else {
+        const openCell = document.createElement('div');
+        openCell.style.width = `${NUT_WIDTH_PCT}%`;
+        openCell.className = 'h-full relative flex items-center justify-center bg-black/45 shrink-0';
+        openCell.innerHTML = `<span class="text-[11px] font-black tracking-widest text-amber-200/75 -rotate-90">OPEN</span>`;
+        const nutBar = document.createElement('div');
+        nutBar.className = 'guitar-nut w-[10px] h-full absolute right-0 top-0';
+        openCell.appendChild(nutBar);
+        fretGrid.appendChild(openCell);
+
+        for (let f = 1; f <= TOTAL_FRETS; f++) {
+          const fretCell = document.createElement('div');
+          fretCell.style.width = `${fretColRatios[f - 1]}%`;
+          fretCell.className = 'h-full relative shrink-0 flex items-center justify-center';
+
+          const wire = document.createElement('div');
+          wire.className = 'fret-wire w-[4px] h-full absolute right-0 top-0';
+          fretCell.appendChild(wire);
+
+          fretGrid.appendChild(fretCell);
+        }
+      }
+
+      const dot = document.createElement('div');
+      dot.className = 'inlay-dot w-5 h-5 rounded-full absolute -translate-x-1/2 -translate-y-1/2 opacity-80';
+      dot.style.left = `${getFretCenterPct(3)}%`;
+      dot.style.top = '50%';
+      inlayLayer.appendChild(dot);
+
+      const stringOrder = [5, 4, 3, 2, 1, 0];
+      for (const s of stringOrder) {
         const row = document.createElement('div');
-        row.className = 'relative w-full h-9 flex items-center';
-        row.dataset.stringIdx = s;
+        row.className = 'relative w-full flex-1 flex items-center';
+
+        const label = document.createElement('div');
+        label.className = isNeckMirrored
+          ? 'absolute right-1.5 z-30 text-[11px] font-black text-amber-200/60 pointer-events-none'
+          : 'absolute left-1.5 z-30 text-[11px] font-black text-amber-200/60 pointer-events-none';
+        label.textContent = `${s + 1}`;
+        row.appendChild(label);
 
         const wire = document.createElement('div');
         wire.id = `string-wire-${s}`;
-        wire.className = `w-full string-${s + 1} transition-transform`;
+        wire.className = `w-full string-${s + 1} rounded-full transition-transform`;
         row.appendChild(wire);
 
-        const guide = document.createElement('div');
-        guide.id = `finger-guide-${s}`;
-        guide.className = 'finger-guide hidden absolute -translate-x-1/2 -translate-y-1/2 top-1/2 w-10 h-10 rounded-full bg-amber-400/25 border-2 border-dashed border-amber-400 text-amber-200 font-black text-sm flex items-center justify-center shadow-md';
-        row.appendChild(guide);
+        const guideEl = document.createElement('div');
+        guideEl.id = `guide-marker-${s}`;
+        guideEl.className = 'finger-guide hidden absolute -translate-x-1/2 -translate-y-1/2 top-1/2 w-11 h-11 rounded-full border-[3px] border-amber-400 bg-amber-500/35 text-amber-100 font-black text-base items-center justify-center shadow-lg pointer-events-none z-20';
+        row.appendChild(guideEl);
 
-        const pressedDot = document.createElement('div');
-        pressedDot.id = `pressed-dot-${s}`;
-        pressedDot.className = 'hidden absolute -translate-x-1/2 -translate-y-1/2 top-1/2 w-11 h-11 rounded-full bg-white text-stone-950 font-black text-sm flex items-center justify-center shadow-[0_0_16px_rgba(255,255,255,0.9)] border-2 border-amber-400';
-        row.appendChild(pressedDot);
-
-        const muteMark = document.createElement('div');
-        muteMark.id = `mute-mark-${s}`;
-        muteMark.style.left = `${getFretCenterPct(0)}%`;
-        muteMark.className = 'hidden absolute -translate-x-1/2 -translate-y-1/2 top-1/2 w-7 h-7 rounded-full bg-red-950/90 border border-red-500 text-red-400 font-black text-xs flex items-center justify-center';
-        muteMark.textContent = '×';
-        row.appendChild(muteMark);
+        const userEl = document.createElement('div');
+        userEl.id = `user-marker-${s}`;
+        userEl.className = 'hidden absolute -translate-x-1/2 -translate-y-1/2 top-1/2 w-12 h-12 rounded-full bg-white/95 text-stone-950 font-black text-base items-center justify-center shadow-[0_0_18px_rgba(255,255,255,0.95)] ring-2 ring-amber-400 pointer-events-none z-30';
+        row.appendChild(userEl);
 
         stringsLayer.appendChild(row);
-      }
-
-      // 弦ステータスインジケーター（左から6弦→1弦）
-      const statusRow = document.getElementById('string-status-row');
-      statusRow.innerHTML = '';
-      for (let s = 5; s >= 0; s--) {
-        const badge = document.createElement('span');
-        badge.id = `str-badge-${s}`;
-        badge.className = 'w-5 h-5 rounded text-[10px] font-black flex items-center justify-center bg-stone-900 text-stone-400 border border-stone-700';
-        badge.textContent = `${s + 1}`;
-        statusRow.appendChild(badge);
       }
 
       updateMarkersDisplay();
     }
 
     /**
-     * 5. 押弦解除・自動リリース・コード一致判定・表示更新
+     * 現在アクティブな全ポインターの押弦状態から userPressedFrets を再構築する
+     */
+    function rebuildUserPressedFretsFromPointers() {
+      const nextFrets = [null, null, null, null, null, null];
+      for (const info of activePointers.values()) {
+        if (info && info.fret >= 1 && info.strings) {
+          for (const sIdx of info.strings) {
+            nextFrets[sIdx] = info.fret;
+          }
+        }
+      }
+      userPressedFrets = nextFrets;
+    }
+
+    /**
+     * 押弦解除タイマー＆ガイド・押弦マーカー・セーハバー描画更新
      */
     function cancelAutoRelease() {
       if (autoReleaseTimer !== null) {
@@ -691,136 +824,257 @@
     function clearAllPressedFrets() {
       cancelAutoRelease();
       userPressedFrets = [null, null, null, null, null, null];
+      activePointers.clear();
+      pointerSwipeFret.clear();
+      pointerLastPickStr.clear();
       hasTriggeredAutoStrum = false;
       chordCompletedInStep = false;
       updateMarkersDisplay();
+      syncAutoProgressionWithPressState();
     }
 
     function scheduleAutoRelease() {
       cancelAutoRelease();
       autoReleaseTimer = setTimeout(() => {
-        const shouldAdvanceNext = (activeProgression !== null && chordCompletedInStep);
+        // まだ画面上に押弦中の指が残っていれば解除しない
+        let stillHoldingFret = false;
+        for (const p of activePointers.values()) {
+          if (p && p.fret >= 1) {
+            stillHoldingFret = true;
+            break;
+          }
+        }
+        if (stillHoldingFret) return;
+
+        const shouldAdvance = chordCompletedInStep && activeProgression && !isAutoPlaying;
         userPressedFrets = [null, null, null, null, null, null];
         hasTriggeredAutoStrum = false;
         chordCompletedInStep = false;
         updateMarkersDisplay();
+        syncAutoProgressionWithPressState();
 
-        if (shouldAdvanceNext) {
+        if (shouldAdvance) {
           advanceProgressionStep();
         }
       }, AUTO_RELEASE_DELAY_MS);
+    }
+
+    function updateMarkersDisplay() {
+      const effectiveChordKey = isNoteHoldActive ? null : currentChordKey;
+      const chord = effectiveChordKey ? CHORDS[effectiveChordKey] : null;
+      const statusRow = document.getElementById('string-status-row');
+      const barreLayer = document.getElementById('barre-layer');
+      if (!statusRow || !barreLayer) return;
+
+      statusRow.innerHTML = '';
+      barreLayer.innerHTML = '';
+
+      for (let s = 5; s >= 0; s--) {
+        const f = chord ? chord.frets[s] : 0;
+        const badge = document.createElement('span');
+        if (f === -1) {
+          badge.className = 'w-4 h-4 rounded text-[10px] font-black flex items-center justify-center bg-red-950/80 text-red-400 border border-red-700/50';
+          badge.textContent = '×';
+        } else if (f === 0) {
+          badge.className = 'w-4 h-4 rounded text-[10px] font-black flex items-center justify-center bg-emerald-950/80 text-emerald-300 border border-emerald-700/50';
+          badge.textContent = '○';
+        } else {
+          badge.className = 'w-4 h-4 rounded text-[10px] font-black flex items-center justify-center bg-amber-950/90 text-amber-300 border border-amber-700/50';
+          badge.textContent = `${f}`;
+        }
+        statusRow.appendChild(badge);
+      }
+
+      if (chord && chord.barre) {
+        const b = chord.barre;
+        const leftPct = getFretCenterPct(b.fret);
+        const topRow = 5 - Math.max(b.fromStr, b.toStr);
+        const bottomRow = 5 - Math.min(b.fromStr, b.toStr);
+        const topPct = ((topRow + 0.5) / 6) * 100;
+        const heightPct = ((bottomRow - topRow) / 6) * 100;
+
+        const guideBar = document.createElement('div');
+        guideBar.className = 'absolute -translate-x-1/2 w-9 rounded-full border-2 border-amber-400/80 bg-amber-500/25 pointer-events-none';
+        guideBar.style.left = `${leftPct}%`;
+        guideBar.style.top = `calc(${topPct}% - 18px)`;
+        guideBar.style.height = `calc(${heightPct}% + 36px)`;
+        barreLayer.appendChild(guideBar);
+      }
+
+      const fretGroups = {};
+      for (let s = 0; s < 6; s++) {
+        const uf = userPressedFrets[s];
+        if (uf !== null && uf > 0) {
+          if (!fretGroups[uf]) fretGroups[uf] = [];
+          fretGroups[uf].push(s);
+        }
+      }
+      Object.entries(fretGroups).forEach(([fretStr, strs]) => {
+        if (strs.length >= 2) {
+          const fretNum = Number(fretStr);
+          const minS = Math.min(...strs);
+          const maxS = Math.max(...strs);
+          const leftPct = getFretCenterPct(fretNum);
+          const topRow = 5 - maxS;
+          const bottomRow = 5 - minS;
+          const topPct = ((topRow + 0.5) / 6) * 100;
+          const heightPct = ((bottomRow - topRow) / 6) * 100;
+
+          const userBar = document.createElement('div');
+          userBar.className = 'absolute -translate-x-1/2 w-10 rounded-full bg-white/85 ring-2 ring-amber-400 shadow-[0_0_16px_rgba(255,255,255,0.85)] pointer-events-none';
+          userBar.style.left = `${leftPct}%`;
+          userBar.style.top = `calc(${topPct}% - 18px)`;
+          userBar.style.height = `calc(${heightPct}% + 36px)`;
+          barreLayer.appendChild(userBar);
+        }
+      });
+
+      for (let s = 0; s < 6; s++) {
+        const guideEl = document.getElementById(`guide-marker-${s}`);
+        const userEl = document.getElementById(`user-marker-${s}`);
+        const targetFret = chord ? chord.frets[s] : 0;
+        const fingerNum = chord ? chord.fingers[s] : 0;
+        const userFret = userPressedFrets[s];
+
+        if (guideEl) {
+          if (chord && targetFret > 0) {
+            guideEl.style.left = `${getFretCenterPct(targetFret)}%`;
+            guideEl.textContent = `${fingerNum}`;
+            guideEl.classList.remove('hidden');
+            guideEl.classList.add('flex');
+          } else {
+            guideEl.classList.add('hidden');
+            guideEl.classList.remove('flex');
+          }
+        }
+
+        if (userEl) {
+          if (userFret !== null && userFret > 0) {
+            userEl.style.left = `${getFretCenterPct(userFret)}%`;
+            userEl.textContent = (chord && userFret === targetFret && fingerNum > 0) ? `${fingerNum}` : `${userFret}`;
+            userEl.classList.remove('hidden');
+            userEl.classList.add('flex');
+          } else {
+            userEl.classList.add('hidden');
+            userEl.classList.remove('flex');
+          }
+        }
+      }
+    }
+
+    /**
+     * 左右反転（R / L 表示切替）
+     */
+    function toggleNeckMirror() {
+      isNeckMirrored = !isNeckMirrored;
+      const btn = document.getElementById('btn-flip-neck');
+
+      if (isNeckMirrored) {
+        btn.textContent = 'R';
+        btn.className = 'w-8 py-1 rounded-md text-[10px] font-black tracking-wide bg-sky-500 text-stone-950 border border-sky-200 shadow active:scale-95 transition text-center';
+      } else {
+        btn.textContent = 'L';
+        btn.className = 'w-8 py-1 rounded-md text-[10px] font-black tracking-wide bg-purple-500 text-white border border-purple-200 shadow active:scale-95 transition text-center';
+      }
+
+      buildFretboardDOM();
+    }
+
+    function hasAnyUserPressedFret() {
+      return userPressedFrets.some(f => f !== null && f > 0);
     }
 
     function advanceProgressionStep() {
       if (!activeProgression) return;
       progressionIndex = (progressionIndex + 1) % activeProgression.chords.length;
       selectChord(activeProgression.chords[progressionIndex], true);
-      updateProgressionButtonsUI();
     }
 
     function prevProgressionStep() {
       if (!activeProgression) return;
       progressionIndex = (progressionIndex - 1 + activeProgression.chords.length) % activeProgression.chords.length;
       selectChord(activeProgression.chords[progressionIndex], true);
-      updateProgressionButtonsUI();
     }
 
-    function isChordFullyPressed() {
-      if (!currentChordKey || !CHORDS[currentChordKey]) return false;
+    /**
+     * 現在のコードの押すべき弦がすべて正しく押さえられているか判定する
+     */
+    function isCurrentChordSuccessfullyPressed() {
+      if (isNoteHoldActive) {
+        return hasAnyUserPressedFret();
+      }
+      if (!currentChordKey || !CHORDS[currentChordKey]) {
+        return hasAnyUserPressedFret();
+      }
+
       const chord = CHORDS[currentChordKey];
-      let requiredCount = 0;
+      let hasAnyFrettedNote = false;
+
       for (let s = 0; s < 6; s++) {
         const targetFret = chord.frets[s];
+        const userFret = userPressedFrets[s];
+
         if (targetFret > 0) {
-          requiredCount++;
-          if (userPressedFrets[s] !== targetFret) {
+          hasAnyFrettedNote = true;
+          if (userFret !== targetFret) {
+            return false;
+          }
+        } else {
+          if (userFret !== null && userFret > 0) {
             return false;
           }
         }
       }
-      return requiredCount > 0;
+
+      return hasAnyFrettedNote;
     }
 
-    function updateMarkersDisplay() {
-      const hasChord = Boolean(!isNoteHoldActive && currentChordKey && CHORDS[currentChordKey]);
-      const chord = hasChord ? CHORDS[currentChordKey] : null;
-      const barreLayer = document.getElementById('barre-layer');
-      if (barreLayer) barreLayer.innerHTML = '';
+    /**
+     * AUTOモード中のビート開始・一時停止の同期制御
+     */
+    function syncAutoProgressionWithPressState() {
+      if (!isAutoPlaying) return;
 
-      if (hasChord && chord.barre && barreLayer) {
-        const fretCenterPct = getFretCenterPct(chord.barre.fret);
-        const barreEl = document.createElement('div');
-        barreEl.style.left = `${fretCenterPct}%`;
-        barreEl.style.top = '8%';
-        barreEl.style.height = '84%';
-        barreEl.className = 'absolute -translate-x-1/2 w-9 rounded-full bg-amber-400/20 border-2 border-dashed border-amber-400/80 flex items-center justify-center';
-        barreEl.innerHTML = `<span class="text-amber-300 font-black text-xs bg-stone-950/80 px-1.5 py-0.5 rounded-full">1</span>`;
-        barreLayer.appendChild(barreEl);
+      const pressedOk = isCurrentChordSuccessfullyPressed();
+      if (pressedOk) {
+        if (!isAutoBeatRunning) {
+          isAutoBeatRunning = true;
+          startAutoProgressionLoop(false);
+        }
+      } else {
+        if (isAutoBeatRunning) {
+          pauseAutoBeatLoop();
+        }
+      }
+    }
+
+    function checkCompleteChordAndAutoStrum() {
+      if (isNoteHoldActive || !currentChordKey) {
+        hasTriggeredAutoStrum = false;
+        syncAutoProgressionWithPressState();
+        return;
       }
 
-      for (let s = 0; s < 6; s++) {
-        const targetFret = hasChord ? chord.frets[s] : 0;
-        const fingerNum = hasChord ? chord.fingers[s] : 0;
-        const userFret = userPressedFrets[s];
-
-        const guideEl = document.getElementById(`finger-guide-${s}`);
-        const dotEl = document.getElementById(`pressed-dot-${s}`);
-        const muteEl = document.getElementById(`mute-mark-${s}`);
-        const badgeEl = document.getElementById(`str-badge-${s}`);
-
-        if (!guideEl || !dotEl || !muteEl || !badgeEl) continue;
-
-        if (hasChord && targetFret === -1) {
-          muteEl.classList.remove('hidden');
-          guideEl.classList.add('hidden');
-          badgeEl.className = 'w-5 h-5 rounded text-[10px] font-black flex items-center justify-center bg-red-950 text-red-400 border border-red-700';
-          badgeEl.textContent = '×';
-        } else {
-          muteEl.classList.add('hidden');
-          if (hasChord && targetFret > 0) {
-            guideEl.classList.remove('hidden');
-            guideEl.style.left = `${getFretCenterPct(targetFret)}%`;
-            guideEl.textContent = fingerNum > 0 ? fingerNum : '';
-            if (userFret === targetFret) {
-              guideEl.classList.add('opacity-0');
-            } else {
-              guideEl.classList.remove('opacity-0');
-            }
-          } else {
-            guideEl.classList.add('hidden');
-          }
-
-          if (userFret !== null && userFret > 0) {
-            badgeEl.className = 'w-5 h-5 rounded text-[10px] font-black flex items-center justify-center bg-emerald-500 text-stone-950 border border-emerald-200';
-            badgeEl.textContent = `${userFret}`;
-          } else {
-            badgeEl.className = 'w-5 h-5 rounded text-[10px] font-black flex items-center justify-center bg-stone-900 text-amber-300 border border-amber-700/50';
-            badgeEl.textContent = '○';
-          }
+      if (isCurrentChordSuccessfullyPressed()) {
+        chordCompletedInStep = true;
+        if (isAutoPlaying) {
+          syncAutoProgressionWithPressState();
+        } else if (!hasTriggeredAutoStrum) {
+          hasTriggeredAutoStrum = true;
+          strumCurrentChord(false, 'D');
         }
-
-        if (userFret !== null && userFret > 0) {
-          dotEl.classList.remove('hidden');
-          dotEl.style.left = `${getFretCenterPct(userFret)}%`;
-          if (hasChord && userFret === targetFret) {
-            dotEl.className = 'absolute -translate-x-1/2 -translate-y-1/2 top-1/2 w-11 h-11 rounded-full bg-emerald-400 text-stone-950 font-black text-sm flex items-center justify-center shadow-[0_0_16px_rgba(52,211,153,0.95)] border-2 border-white';
-            dotEl.textContent = fingerNum > 0 ? fingerNum : '●';
-          } else {
-            dotEl.className = 'absolute -translate-x-1/2 -translate-y-1/2 top-1/2 w-11 h-11 rounded-full bg-white text-stone-950 font-black text-sm flex items-center justify-center shadow-[0_0_14px_rgba(255,255,255,0.85)] border-2 border-amber-400';
-            dotEl.textContent = hasChord ? '●' : `${userFret}`;
-          }
-        } else {
-          dotEl.classList.add('hidden');
-        }
+      } else {
+        hasTriggeredAutoStrum = false;
+        syncAutoProgressionWithPressState();
       }
     }
 
     /**
-     * 6. マルチタッチ指板操作（押弦・セーハ・開放弦ピッキング）
+     * マルチタッチ・指の腹（セーハ）＆縦なぞりセーハ＆押弦中ピッキング対応
      */
-    function getTouchPositionInfo(clientX, clientY) {
-      const board = document.getElementById('fretboard');
-      const rect = board.getBoundingClientRect();
+    function getPositionFromEvent(clientX, clientY, touchHeight = 0) {
+      const fb = document.getElementById('fretboard');
+      const rect = fb.getBoundingClientRect();
 
       let relX = (clientX - rect.left) / rect.width;
       let relY = (clientY - rect.top) / rect.height;
@@ -828,156 +1082,192 @@
       if (isCounterFlipped) {
         relX = 1 - relX;
         relY = 1 - relY;
+      } else if (window.innerHeight > window.innerWidth) {
+        relX = (clientY - rect.top) / rect.height;
+        relY = 1 - ((clientX - rect.left) / rect.width);
       }
 
       relX = Math.max(0, Math.min(0.9999, relX));
       relY = Math.max(0, Math.min(0.9999, relY));
 
-      const strIdx = 5 - Math.floor(relY * 6);
+      const effectiveRelX = isNeckMirrored ? (1 - relX) : relX;
 
-      const logicalXPct = (isNeckMirrored ? (1 - relX) : relX) * 100;
+      const xPct = effectiveRelX * 100;
       let fret = 0;
-      if (logicalXPct >= NUT_WIDTH_PCT) {
+      if (xPct >= NUT_WIDTH_PCT) {
         let acc = NUT_WIDTH_PCT;
-        fret = TOTAL_FRETS;
         for (let f = 1; f <= TOTAL_FRETS; f++) {
           acc += fretColRatios[f - 1];
-          if (logicalXPct < acc) {
+          if (xPct <= acc || f === TOTAL_FRETS) {
             fret = f;
             break;
           }
         }
       }
 
-      return { strIdx, fret };
+      const visualRow = Math.min(5, Math.max(0, Math.floor(relY * 6)));
+      const centerStringIdx = 5 - visualRow;
+
+      const isFlatBarre = fret >= 1 && touchHeight >= 22;
+      const strings = [centerStringIdx];
+
+      if (isFlatBarre) {
+        const spanStrings = Math.min(6, Math.max(2, Math.round(touchHeight / 15)));
+        const half = Math.floor(spanStrings / 2);
+        const startRow = Math.max(0, visualRow - half);
+        const endRow = Math.min(5, startRow + spanStrings - 1);
+        strings.length = 0;
+        for (let r = startRow; r <= endRow; r++) {
+          strings.push(5 - r);
+        }
+      }
+
+      return { strings, centerStringIdx, fret, isFlatBarre };
     }
 
-    function applyFretPress(strIdx, fret, playSingleNote = false) {
-      if (fret === 0) {
-        if (playSingleNote) {
-          const playFret = userPressedFrets[strIdx] !== null ? userPressedFrets[strIdx] : 0;
-          pluckStringSound(strIdx, playFret, 0);
-        }
-        return;
-      }
-
-      const prevFret = userPressedFrets[strIdx];
-      userPressedFrets[strIdx] = fret;
-      updateMarkersDisplay();
-
-      if (isNoteHoldActive) {
-        if (playSingleNote || prevFret !== fret) {
-          pluckStringSound(strIdx, fret, 0);
-        }
-        return;
-      }
-
-      if (currentChordKey && CHORDS[currentChordKey]) {
-        if (isChordFullyPressed()) {
-          chordCompletedInStep = true;
-          if (!hasTriggeredAutoStrum) {
-            hasTriggeredAutoStrum = true;
-            strumCurrentChord(false, 'D');
-          }
-        } else {
-          hasTriggeredAutoStrum = false;
-        }
-      }
+    function pickStringAt(stringIdx) {
+      const effectiveKey = isNoteHoldActive ? null : currentChordKey;
+      const chord = effectiveKey ? CHORDS[effectiveKey] : null;
+      const defaultFret = chord ? Math.max(0, chord.frets[stringIdx]) : 0;
+      const fToPlay = userPressedFrets[stringIdx] !== null
+        ? userPressedFrets[stringIdx]
+        : defaultFret;
+      pluckStringSound(stringIdx, fToPlay, 0, 1.15);
     }
 
     function setupFretboardTouch() {
-      const board = document.getElementById('fretboard');
+      const fb = document.getElementById('fretboard');
 
-      board.addEventListener('pointerdown', (e) => {
+      fb.addEventListener('pointerdown', (e) => {
         e.preventDefault();
+        tryLockOrientationOnly();
         ensureAudioReady();
         cancelAutoRelease();
 
-        const { strIdx, fret } = getTouchPositionInfo(e.clientX, e.clientY);
-        activePointers.set(e.pointerId, { strIdx, fret });
+        const pos = getPositionFromEvent(e.clientX, e.clientY, e.height || 0);
+        pointerSwipeFret.set(e.pointerId, pos.fret);
 
-        if (fret === 0) {
-          pointerLastPickStr.set(e.pointerId, strIdx);
-          applyFretPress(strIdx, 0, true);
+        if (pos.fret === 0) {
+          activePointers.set(e.pointerId, { fret: 0, strings: new Set() });
+          pointerLastPickStr.set(e.pointerId, pos.centerStringIdx);
+          pickStringAt(pos.centerStringIdx);
         } else {
-          pointerSwipeFret.set(e.pointerId, fret);
-          applyFretPress(strIdx, fret, true);
+          const strSet = new Set(pos.strings);
+          activePointers.set(e.pointerId, { fret: pos.fret, strings: strSet });
+          rebuildUserPressedFretsFromPointers();
+
+          if (isNoteHoldActive) {
+            let delay = 0;
+            pos.strings.forEach((sIdx) => {
+              pluckStringSound(sIdx, pos.fret, delay, 1.15);
+              delay += 0.025;
+            });
+          }
+          updateMarkersDisplay();
+          checkCompleteChordAndAutoStrum();
         }
       });
 
-      board.addEventListener('pointermove', (e) => {
+      fb.addEventListener('pointermove', (e) => {
         if (!activePointers.has(e.pointerId)) return;
         e.preventDefault();
 
-        const { strIdx, fret } = getTouchPositionInfo(e.clientX, e.clientY);
+        const pos = getPositionFromEvent(e.clientX, e.clientY, e.height || 0);
+        const startFret = pointerSwipeFret.get(e.pointerId);
         const prev = activePointers.get(e.pointerId);
 
-        if (fret === 0) {
+        if (startFret === 0 && pos.fret === 0) {
           const lastStr = pointerLastPickStr.get(e.pointerId);
-          if (lastStr !== strIdx) {
-            pointerLastPickStr.set(e.pointerId, strIdx);
-            applyFretPress(strIdx, 0, true);
+          if (lastStr !== pos.centerStringIdx) {
+            pointerLastPickStr.set(e.pointerId, pos.centerStringIdx);
+            pickStringAt(pos.centerStringIdx);
           }
-        } else {
-          const lockedFret = pointerSwipeFret.get(e.pointerId) || fret;
-          if (prev.strIdx !== strIdx || prev.fret !== lockedFret) {
-            applyFretPress(strIdx, lockedFret, false);
-          }
+          return;
         }
 
-        activePointers.set(e.pointerId, { strIdx, fret });
+        if (pos.fret >= 1 && pos.fret === startFret) {
+          let addedNew = false;
+          for (const sIdx of pos.strings) {
+            if (!prev.strings.has(sIdx)) {
+              prev.strings.add(sIdx);
+              addedNew = true;
+              if (isNoteHoldActive) {
+                pluckStringSound(sIdx, pos.fret, 0, 1.15);
+              }
+            }
+          }
+          if (addedNew) {
+            rebuildUserPressedFretsFromPointers();
+            updateMarkersDisplay();
+            checkCompleteChordAndAutoStrum();
+          }
+        }
       });
 
       const handlePointerEnd = (e) => {
         if (!activePointers.has(e.pointerId)) return;
+        const info = activePointers.get(e.pointerId);
         activePointers.delete(e.pointerId);
         pointerSwipeFret.delete(e.pointerId);
         pointerLastPickStr.delete(e.pointerId);
 
-        if (activePointers.size === 0) {
-          const hasAnyPressed = userPressedFrets.some(f => f !== null && f > 0);
-          if (hasAnyPressed) {
-            scheduleAutoRelease();
+        // まだ押さえている他の指の状態を即座に反映して誤キャンセルを防ぐ
+        rebuildUserPressedFretsFromPointers();
+        updateMarkersDisplay();
+        syncAutoProgressionWithPressState();
+
+        let hasAnyFretTouch = false;
+        for (const p of activePointers.values()) {
+          if (p && p.fret >= 1) {
+            hasAnyFretTouch = true;
+            break;
           }
+        }
+
+        if (!hasAnyFretTouch && info && info.fret >= 1) {
+          scheduleAutoRelease();
         }
       };
 
-      board.addEventListener('pointerup', handlePointerEnd);
-      board.addEventListener('pointercancel', handlePointerEnd);
+      fb.addEventListener('pointerup', handlePointerEnd);
+      fb.addEventListener('pointercancel', handlePointerEnd);
     }
 
     /**
-     * 7. ストローク演奏（ダウン / アップ / アルペジオ）＆ STRUMホールドBPMリズム演奏
+     * ストローク演奏処理
      */
     function getPlayableChordNotes() {
-      const hasChord = Boolean(currentChordKey && CHORDS[currentChordKey]);
-      const chord = hasChord ? CHORDS[currentChordKey] : null;
-      const anyUserPressed = userPressedFrets.some(f => f !== null && f > 0);
+      const effectiveKey = isNoteHoldActive ? null : currentChordKey;
+      const chord = effectiveKey ? CHORDS[effectiveKey] : null;
+      const anyUserPressed = hasAnyUserPressedFret();
 
       const notes = [];
       for (let s = 5; s >= 0; s--) {
-        let playFret = 0;
-        if (hasChord) {
+        const userFret = userPressedFrets[s];
+        if (chord) {
           if (chord.frets[s] === -1) continue;
-          playFret = userPressedFrets[s] !== null ? userPressedFrets[s] : chord.frets[s];
+          const playFret = userFret !== null ? userFret : chord.frets[s];
+          notes.push({ strIdx: s, fret: playFret });
         } else {
-          if (anyUserPressed && userPressedFrets[s] === null) continue;
-          playFret = userPressedFrets[s] !== null ? userPressedFrets[s] : 0;
+          if (anyUserPressed && userFret === null) continue;
+          const playFret = userFret !== null ? userFret : 0;
+          notes.push({ strIdx: s, fret: playFret });
         }
-        notes.push({ strIdx: s, fret: playFret });
       }
       return notes;
     }
 
-    function strumCurrentChord(isManualStrum = false, direction = 'D') {
+    function strumCurrentChord(fromManualStrumButton = false, direction = 'D') {
       ensureAudioReady();
       const notes = getPlayableChordNotes();
       if (notes.length === 0) return;
 
+      const chordGainScale = Math.min(1.0, 2.2 / Math.sqrt(notes.length + 1));
+
       if (direction === 'U') {
         const upNotes = [...notes].reverse().slice(0, 4);
         upNotes.forEach((n, idx) => {
-          pluckStringSound(n.strIdx, n.fret, idx * 0.018);
+          pluckStringSound(n.strIdx, n.fret, idx * 0.014, chordGainScale * 0.92);
         });
       } else if (direction.startsWith('ARP_')) {
         let targetNote = notes[0];
@@ -985,21 +1275,20 @@
         else if (direction === 'ARP_2') targetNote = notes[Math.max(0, notes.length - 2)];
         else if (direction === 'ARP_3') targetNote = notes[Math.max(0, notes.length - 3)];
         if (targetNote) {
-          pluckStringSound(targetNote.strIdx, targetNote.fret, 0);
+          pluckStringSound(targetNote.strIdx, targetNote.fret, 0, 1.1);
         }
       } else {
         notes.forEach((n, idx) => {
-          pluckStringSound(n.strIdx, n.fret, idx * 0.024);
+          pluckStringSound(n.strIdx, n.fret, idx * 0.018, chordGainScale);
         });
       }
 
-      const anyUserPressed = userPressedFrets.some(f => f !== null && f > 0);
-      if (isManualStrum && !isStrumHolding && activeProgression !== null && !anyUserPressed) {
+      if (fromManualStrumButton && !isStrumHolding && activeProgression && !isAutoPlaying && !hasAnyUserPressedFret()) {
         setTimeout(() => {
           if (!isStrumHolding) {
             advanceProgressionStep();
           }
-        }, 220);
+        }, 240);
       }
     }
 
@@ -1013,7 +1302,6 @@
       const stepMs = Math.round((60000 / bpm) / subdiv);
       strumHoldStep = 0;
 
-      // OFFの場合は単発ダウンストロークを1回だけ鳴らし、それ以降は休符扱い
       if (isOff) {
         strumCurrentChord(false, 'D');
       } else {
@@ -1050,34 +1338,21 @@
       if (btn) {
         btn.textContent = pattern.label;
         if (pattern.id === 'off') {
-          btn.className = 'px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wide bg-stone-800 text-stone-300 border border-stone-600 shadow active:scale-95 transition';
+          btn.className = 'flex-1 px-2 py-1 rounded-md text-[10px] font-bold tracking-wide bg-stone-800 text-stone-300 border border-stone-600 shadow active:scale-95 transition';
         } else {
-          btn.className = 'px-2.5 py-1 rounded-md text-[10px] font-black tracking-wide bg-amber-500/95 text-stone-950 border border-amber-200 shadow active:scale-95 transition';
+          btn.className = 'flex-1 px-2 py-1 rounded-md text-[10px] font-black tracking-wide bg-amber-500/95 text-stone-950 border border-amber-200 shadow active:scale-95 transition';
         }
       }
       if (strumHoldTimer !== null) {
         startStrumHold();
       }
-      if (isAutoPlaying) {
+      if (isAutoPlaying && isAutoBeatRunning) {
         restartAutoProgressionLoop();
       }
     }
 
-    function toggleNeckMirror() {
-      isNeckMirrored = !isNeckMirrored;
-      const btn = document.getElementById('btn-flip-neck');
-      if (btn) {
-        if (isNeckMirrored) {
-          btn.className = 'px-2.5 py-1 rounded-md text-[10px] font-black tracking-wide bg-sky-500 text-stone-950 border border-sky-200 shadow active:scale-95 transition';
-        } else {
-          btn.className = 'px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wide bg-stone-800/90 text-sky-300 border border-sky-700/50 active:scale-95 transition';
-        }
-      }
-      buildFretboardDOM();
-    }
-
     /**
-     * 8. コード切り替え＆コード進行（コードチェンジ）練習制御
+     * コード切り替え＆コード進行（コードチェンジ）練習制御
      */
     function selectChord(key, keepProgression = false) {
       currentChordKey = key;
@@ -1100,9 +1375,9 @@
 
       document.querySelectorAll('.chord-btn').forEach(btn => {
         if (key && btn.dataset.chord === key) {
-          btn.className = 'chord-btn shrink-0 px-3.5 py-1.5 rounded-lg font-black text-sm bg-amber-500 text-stone-950 shadow border border-amber-200 transition';
+          btn.className = 'chord-btn shrink-0 px-3 py-1 rounded-lg font-black text-xs bg-amber-500 text-stone-950 shadow border border-amber-200 transition';
         } else {
-          btn.className = 'chord-btn shrink-0 px-3.5 py-1.5 rounded-lg font-bold text-sm bg-stone-900/90 text-amber-100/90 border border-amber-900/50 active:scale-95 transition';
+          btn.className = 'chord-btn shrink-0 px-3 py-1 rounded-lg font-bold text-xs bg-stone-900/90 text-amber-100/90 border border-amber-900/50 active:scale-95 transition';
         }
       });
 
@@ -1113,19 +1388,18 @@
     function selectProgression(progObj) {
       activeProgression = progObj;
       progressionIndex = 0;
-      beatCount = 0;
       autoTickCount = 0;
       selectChord(progObj.chords[0], true);
-      updateBeatUI(0);
+      updateBeatUI(isAutoPlaying && !isAutoBeatRunning ? -1 : 0);
     }
 
     function updateProgressionButtonsUI() {
       document.querySelectorAll('.prog-btn').forEach(btn => {
         const isSelected = activeProgression && btn.dataset.progId === activeProgression.id;
         if (isSelected) {
-          btn.className = 'prog-btn shrink-0 px-3 py-1 rounded-lg font-black text-[11px] bg-amber-600 text-stone-950 border border-amber-300 shadow transition';
+          btn.className = 'prog-btn shrink-0 px-2.5 py-1 rounded-lg font-black text-[11px] bg-amber-600 text-stone-950 border border-amber-300 shadow transition';
         } else {
-          btn.className = 'prog-btn shrink-0 px-3 py-1 rounded-lg font-bold text-[11px] bg-stone-900/90 text-amber-200/85 border border-amber-900/50 active:scale-95 transition';
+          btn.className = 'prog-btn shrink-0 px-2.5 py-1 rounded-lg font-bold text-[11px] bg-stone-900/90 text-amber-200/85 border border-amber-900/50 active:scale-95 transition';
         }
       });
 
@@ -1146,29 +1420,36 @@
     function updateBeatUI(activeBeat) {
       document.querySelectorAll('#beat-dots span[data-beat]').forEach((dot, idx) => {
         if (idx === activeBeat) {
-          dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24] transition-colors';
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24] transition-colors';
         } else {
-          dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-950 border border-amber-700/40 transition-colors';
+          dot.className = 'w-2 h-2 rounded-full bg-amber-950 border border-amber-700/40 transition-colors';
         }
       });
     }
 
     function runAutoTick(tickIndex, pattern) {
-      const subdiv = pattern.subdiv;
+      if (!isCurrentChordSuccessfullyPressed()) {
+        pauseAutoBeatLoop();
+        return;
+      }
+
+      const subdiv = pattern.id === 'off' ? 1 : pattern.subdiv;
       const stepsPerBar = 4 * subdiv;
       const posInBar = tickIndex % stepsPerBar;
       const currentBeat = Math.floor(posInBar / subdiv);
 
-      // 小節の頭（0ティック目以降）で次のコードへ進行
       if (tickIndex > 0 && posInBar === 0 && activeProgression) {
         advanceProgressionStep();
+        if (!isCurrentChordSuccessfullyPressed()) {
+          pauseAutoBeatLoop();
+          return;
+        }
       }
 
       updateBeatUI(currentBeat);
 
       if (pattern.id === 'off') {
-        // ストロークOFF時はコードチェンジの頭（tickIndex > 0 && posInBar === 0）のみコード確認音を鳴らす
-        if (tickIndex > 0 && posInBar === 0) {
+        if (posInBar === 0) {
           strumCurrentChord(false, 'D');
         }
       } else {
@@ -1179,12 +1460,28 @@
       }
     }
 
+    function pauseAutoBeatLoop() {
+      isAutoBeatRunning = false;
+      autoTickCount = 0;
+      if (autoPlayInterval !== null) {
+        clearInterval(autoPlayInterval);
+        autoPlayInterval = null;
+      }
+      updateBeatUI(-1);
+    }
+
     function startAutoProgressionLoop(fromCurrentTick = false) {
       if (autoPlayInterval !== null) {
         clearInterval(autoPlayInterval);
         autoPlayInterval = null;
       }
 
+      if (!isCurrentChordSuccessfullyPressed()) {
+        pauseAutoBeatLoop();
+        return;
+      }
+
+      isAutoBeatRunning = true;
       const pattern = STROKE_PATTERNS[strokePatternIdx];
       const subdiv = pattern.id === 'off' ? 1 : pattern.subdiv;
       const tickMs = Math.round((60000 / bpm) / subdiv);
@@ -1196,13 +1493,17 @@
       }
 
       autoPlayInterval = setInterval(() => {
+        if (!isAutoPlaying) {
+          pauseAutoBeatLoop();
+          return;
+        }
         runAutoTick(autoTickCount, pattern);
         autoTickCount++;
       }, tickMs);
     }
 
     function restartAutoProgressionLoop() {
-      if (!isAutoPlaying) return;
+      if (!isAutoPlaying || !isAutoBeatRunning) return;
       const pattern = STROKE_PATTERNS[strokePatternIdx];
       const subdiv = pattern.id === 'off' ? 1 : pattern.subdiv;
       const currentBeat = Math.floor((autoTickCount % (4 * subdiv)) / subdiv);
@@ -1223,23 +1524,19 @@
 
       isAutoPlaying = true;
       const btn = document.getElementById('btn-auto-play');
-      btn.textContent = '■ 停止';
-      btn.className = 'flex-1 px-2.5 py-1 rounded-md text-[10px] font-black tracking-wide bg-red-600 text-white border border-red-300 active:scale-95 transition';
+      btn.textContent = 'STOP';
+      btn.className = 'px-2.5 py-1 rounded-md text-[10px] font-black tracking-wider bg-red-600 text-white border border-red-300 active:scale-95 transition';
 
-      startAutoProgressionLoop(false);
+      syncAutoProgressionWithPressState();
     }
 
     function stopAutoProgression() {
       isAutoPlaying = false;
-      autoTickCount = 0;
-      if (autoPlayInterval !== null) {
-        clearInterval(autoPlayInterval);
-        autoPlayInterval = null;
-      }
+      pauseAutoBeatLoop();
       const btn = document.getElementById('btn-auto-play');
       if (btn) {
-        btn.textContent = '▶ 自動進行';
-        btn.className = 'flex-1 px-2.5 py-1 rounded-md text-[10px] font-black tracking-wide bg-emerald-950/90 text-emerald-300 border border-emerald-600/50 active:scale-95 transition';
+        btn.textContent = 'AUTO';
+        btn.className = 'px-2.5 py-1 rounded-md text-[10px] font-black tracking-wider bg-emerald-950/90 text-emerald-300 border border-emerald-600/50 active:scale-95 transition';
       }
       updateBeatUI(-1);
     }
@@ -1249,7 +1546,7 @@
       const nextIdx = (bpms.indexOf(bpm) + 1) % bpms.length;
       bpm = bpms[nextIdx];
       document.getElementById('btn-bpm').textContent = `BPM ${bpm}`;
-      if (isAutoPlaying) {
+      if (isAutoPlaying && isAutoBeatRunning) {
         restartAutoProgressionLoop();
       }
       if (strumHoldTimer !== null) {
@@ -1264,14 +1561,14 @@
         const btn = document.createElement('button');
         btn.dataset.progId = prog.id;
         btn.textContent = prog.name;
-        btn.className = 'prog-btn shrink-0 px-3 py-1 rounded-lg font-bold text-[11px] bg-stone-900/90 text-amber-200/85 border border-amber-900/50 active:scale-95 transition';
+        btn.className = 'prog-btn shrink-0 px-2.5 py-1 rounded-lg font-bold text-[11px] bg-stone-900/90 text-amber-200/85 border border-amber-900/50 active:scale-95 transition';
         btn.addEventListener('click', () => {
-          lockLandscapeFullscreen();
+          tryLockOrientationOnly();
           ensureAudioReady();
           const wasPlaying = isAutoPlaying;
           selectProgression(prog);
           if (wasPlaying) {
-            startAutoProgressionLoop(false);
+            syncAutoProgressionWithPressState();
           } else {
             strumCurrentChord(false, 'D');
           }
@@ -1285,9 +1582,9 @@
         const btn = document.createElement('button');
         btn.dataset.chord = key;
         btn.textContent = key;
-        btn.className = 'chord-btn shrink-0 px-3.5 py-1.5 rounded-lg font-bold text-sm bg-stone-900/90 text-amber-100/90 border border-amber-900/50 active:scale-95 transition';
+        btn.className = 'chord-btn shrink-0 px-3 py-1 rounded-lg font-bold text-xs bg-stone-900/90 text-amber-100/90 border border-amber-900/50 active:scale-95 transition';
         btn.addEventListener('click', () => {
-          lockLandscapeFullscreen();
+          tryLockOrientationOnly();
           ensureAudioReady();
           selectChord(key, false);
           strumCurrentChord(false, 'D');
@@ -1302,7 +1599,6 @@
       setupFretboardTouch();
       selectChord('C', false);
 
-      // 左側（反転時は右側）：STRUM（押している間BPM＆選択ストロークで自動リズム演奏）
       const strumBtn = document.getElementById('btn-strum');
       strumBtn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
@@ -1318,7 +1614,6 @@
       strumBtn.addEventListener('pointercancel', releaseStrumHold);
       strumBtn.addEventListener('pointerleave', releaseStrumHold);
 
-      // 右側（反転時は左側）：NOTE（押している間だけFREE PLAY単音弾きモード）
       const noteHoldBtn = document.getElementById('btn-note-hold');
       noteHoldBtn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
@@ -1351,14 +1646,17 @@
       noteHoldBtn.addEventListener('pointerleave', releaseNoteHold);
 
       document.getElementById('btn-prev-chord').addEventListener('click', () => {
-        lockLandscapeFullscreen();
+        tryLockOrientationOnly();
         ensureAudioReady();
         prevProgressionStep();
-        strumCurrentChord(false, 'D');
+        if (!isAutoPlaying) {
+          strumCurrentChord(false, 'D');
+        }
       });
 
       document.getElementById('btn-stroke-pattern').addEventListener('click', cycleStrokePattern);
       document.getElementById('btn-flip-neck').addEventListener('click', toggleNeckMirror);
+      document.getElementById('btn-fullscreen-toggle').addEventListener('click', toggleFullscreenManual);
       document.getElementById('btn-auto-play').addEventListener('click', toggleAutoProgression);
       document.getElementById('btn-bpm').addEventListener('click', cycleBpm);
     });
