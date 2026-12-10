@@ -648,17 +648,17 @@
     }
 
     function updateMarkersDisplay() {
-      const chord = CHORDS[currentChordKey];
+      const chord = currentChordKey ? CHORDS[currentChordKey] : null;
       const statusRow = document.getElementById('string-status-row');
       const barreLayer = document.getElementById('barre-layer');
-      if (!chord || !statusRow || !barreLayer) return;
+      if (!statusRow || !barreLayer) return;
 
       statusRow.innerHTML = '';
       barreLayer.innerHTML = '';
 
       // 上部の弦ステータス表示（6弦→1弦の順）
       for (let s = 5; s >= 0; s--) {
-        const f = chord.frets[s];
+        const f = chord ? chord.frets[s] : 0;
         const badge = document.createElement('span');
         if (f === -1) {
           badge.className = 'w-4 h-4 rounded text-[10px] font-black flex items-center justify-center bg-red-950/80 text-red-400 border border-red-700/50';
@@ -673,8 +673,8 @@
         statusRow.appendChild(badge);
       }
 
-      // ガイドのセーハバー描画（Fコードなど）
-      if (chord.barre) {
+      // ガイドのセーハバー描画（コード選択時のみ）
+      if (chord && chord.barre) {
         const b = chord.barre;
         const leftPct = getFretCenterPct(b.fret);
         const topRow = 5 - Math.max(b.fromStr, b.toStr);
@@ -723,12 +723,12 @@
       for (let s = 0; s < 6; s++) {
         const guideEl = document.getElementById(`guide-marker-${s}`);
         const userEl = document.getElementById(`user-marker-${s}`);
-        const targetFret = chord.frets[s];
-        const fingerNum = chord.fingers[s];
+        const targetFret = chord ? chord.frets[s] : 0;
+        const fingerNum = chord ? chord.fingers[s] : 0;
         const userFret = userPressedFrets[s];
 
         if (guideEl) {
-          if (targetFret > 0) {
+          if (chord && targetFret > 0) {
             guideEl.style.left = `${getFretCenterPct(targetFret)}%`;
             guideEl.textContent = `${fingerNum}`;
             guideEl.classList.remove('hidden');
@@ -742,7 +742,7 @@
         if (userEl) {
           if (userFret !== null && userFret > 0) {
             userEl.style.left = `${getFretCenterPct(userFret)}%`;
-            userEl.textContent = userFret === targetFret && fingerNum > 0 ? `${fingerNum}` : '';
+            userEl.textContent = (chord && userFret === targetFret && fingerNum > 0) ? `${fingerNum}` : `${userFret}`;
             userEl.classList.remove('hidden');
             userEl.classList.add('flex');
           } else {
@@ -804,6 +804,12 @@
      * 現在のコードの押すべき弦がすべて正しく押さえられているか判定し、コード弾きモード時は自動ストロークする
      */
     function checkCompleteChordAndAutoStrum() {
+      if (!currentChordKey) {
+        // フリー演奏モード時は自動発音せず、STRUMまたはOPENエリアピッキングで任意の押弦和音を鳴らす
+        hasTriggeredAutoStrum = false;
+        return;
+      }
+
       const chord = CHORDS[currentChordKey];
       let hasAnyFrettedNote = false;
       let isAllMatched = true;
@@ -896,10 +902,11 @@
     }
 
     function pickStringAt(stringIdx) {
-      const chord = CHORDS[currentChordKey];
+      const chord = currentChordKey ? CHORDS[currentChordKey] : null;
+      const defaultFret = chord ? Math.max(0, chord.frets[stringIdx]) : 0;
       const fToPlay = userPressedFrets[stringIdx] !== null
         ? userPressedFrets[stringIdx]
-        : Math.max(0, chord.frets[stringIdx]);
+        : defaultFret;
       pluckStringSound(stringIdx, fToPlay, 0);
     }
 
@@ -1003,12 +1010,12 @@
     function strumCurrentChord(fromManualStrumButton = false) {
       lockLandscapeFullscreen();
       ensureAudioReady();
-      const chord = CHORDS[currentChordKey];
+      const chord = currentChordKey ? CHORDS[currentChordKey] : null;
 
       let delay = 0;
       for (let s = 5; s >= 0; s--) {
         const userFret = userPressedFrets[s];
-        const targetFret = chord.frets[s];
+        const targetFret = chord ? chord.frets[s] : 0;
         const playFret = userFret !== null ? userFret : targetFret;
 
         if (playFret >= 0) {
@@ -1039,6 +1046,7 @@
 
     /**
      * 8. コード切り替え＆コード進行（コードチェンジ）練習制御
+     * key に null を渡すとコード選択解除（フリー演奏モード）になる
      */
     function selectChord(key, keepProgression = false) {
       currentChordKey = key;
@@ -1051,12 +1059,17 @@
         document.getElementById('prog-step-label').textContent = 'FREE';
       }
 
-      const chord = CHORDS[key];
-      document.getElementById('current-chord-name').textContent = key;
-      document.getElementById('current-chord-sub').textContent = chord.sub;
+      if (key && CHORDS[key]) {
+        const chord = CHORDS[key];
+        document.getElementById('current-chord-name').textContent = key;
+        document.getElementById('current-chord-sub').textContent = chord.sub;
+      } else {
+        document.getElementById('current-chord-name').textContent = 'FREE';
+        document.getElementById('current-chord-sub').textContent = 'FREE PLAY';
+      }
 
       document.querySelectorAll('.chord-btn').forEach(btn => {
-        if (btn.dataset.chord === key) {
+        if (key && btn.dataset.chord === key) {
           btn.className = 'chord-btn shrink-0 px-3.5 py-1.5 rounded-lg font-black text-sm bg-amber-500 text-stone-950 shadow border border-amber-200 transition';
         } else {
           btn.className = 'chord-btn shrink-0 px-3.5 py-1.5 rounded-lg font-bold text-sm bg-stone-900/90 text-amber-100/90 border border-amber-900/50 active:scale-95 transition';
@@ -1173,6 +1186,11 @@
         btn.addEventListener('click', () => {
           lockLandscapeFullscreen();
           ensureAudioReady();
+          // すでに選択中のコード進行を再度タップしたら解除してフリー演奏へ
+          if (activeProgression && activeProgression.id === prog.id) {
+            selectChord(null, false);
+            return;
+          }
           const wasPlaying = isAutoPlaying;
           selectProgression(prog);
           if (wasPlaying) {
@@ -1195,6 +1213,11 @@
         btn.addEventListener('click', () => {
           lockLandscapeFullscreen();
           ensureAudioReady();
+          // すでにオンになっているコードをもう一度押したらオフにしてフリー演奏モードへ
+          if (currentChordKey === key && !activeProgression) {
+            selectChord(null, false);
+            return;
+          }
           selectChord(key, false);
           strumCurrentChord(false);
         });
