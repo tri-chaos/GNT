@@ -181,11 +181,11 @@
         </button>
       </div>
 
-      <!-- モード操作ボタン群（上段：全押自動弾き＆左右反転 / 下段：自動進行＆BPM） -->
+      <!-- モード操作ボタン群（上段：コード弾き/単音弾き＆左右反転 / 下段：自動進行＆BPM） -->
       <div class="flex flex-col justify-center gap-1.5 shrink-0">
         <div class="flex items-center gap-1.5">
           <button id="btn-auto-strum" class="px-2.5 py-1 rounded-md text-[10px] font-black tracking-wide bg-amber-500 text-stone-950 border border-amber-200 shadow active:scale-95 transition">
-            🎸 全押自動弾き ON
+            🎸 コード弾き
           </button>
           <button id="btn-flip-neck" class="px-2.5 py-1 rounded-md text-[10px] font-black tracking-wide bg-sky-500 text-stone-950 border border-sky-200 shadow active:scale-95 transition">
             ⇄ 左右反転
@@ -501,7 +501,8 @@
 
     // 初期状態：右利き構え（ナットが右・6弦が上）
     let isNeckMirrored = true;
-    let autoStrumOnComplete = true;
+    // true = 🎸 コード弾き（全指押弦で自動ストローク）, false = 🎵 単音弾き（押弦箇所ごとに単音発音）
+    let isChordPlayMode = true;
     let hasTriggeredAutoStrum = false;
     let chordCompletedInStep = false;
 
@@ -800,7 +801,7 @@
     }
 
     /**
-     * 現在のコードの押すべき弦がすべて正しく押さえられているか判定し、自動演奏する
+     * 現在のコードの押すべき弦がすべて正しく押さえられているか判定し、コード弾きモード時は自動ストロークする
      */
     function checkCompleteChordAndAutoStrum() {
       const chord = CHORDS[currentChordKey];
@@ -827,7 +828,7 @@
 
       if (hasAnyFrettedNote && isAllMatched) {
         chordCompletedInStep = true;
-        if (autoStrumOnComplete && !hasTriggeredAutoStrum) {
+        if (isChordPlayMode && !hasTriggeredAutoStrum) {
           hasTriggeredAutoStrum = true;
           strumCurrentChord(false);
         }
@@ -919,9 +920,14 @@
           pointerLastPickStr.set(e.pointerId, pos.centerStringIdx);
           pickStringAt(pos.centerStringIdx);
         } else {
-          // コードトーンが全て揃うまでは単音を鳴らさず押弦状態のみ更新
+          let delay = 0;
           pos.strings.forEach((sIdx) => {
             userPressedFrets[sIdx] = pos.fret;
+            // 単音弾きモード（OFF時）は押弦した場所ごとに単音を発音
+            if (!isChordPlayMode) {
+              pluckStringSound(sIdx, pos.fret, delay);
+              delay += 0.025;
+            }
           });
           updateMarkersDisplay();
           checkCompleteChordAndAutoStrum();
@@ -951,6 +957,10 @@
             if (userPressedFrets[sIdx] !== pos.fret) {
               userPressedFrets[sIdx] = pos.fret;
               changed = true;
+              // 単音弾きモード（OFF時）はなぞり押弦した弦ごとに単音を発音
+              if (!isChordPlayMode) {
+                pluckStringSound(sIdx, pos.fret, 0);
+              }
             }
           }
           if (changed) {
@@ -1015,15 +1025,15 @@
       }
     }
 
-    function toggleAutoStrumMode() {
-      autoStrumOnComplete = !autoStrumOnComplete;
+    function togglePlayMode() {
+      isChordPlayMode = !isChordPlayMode;
       const btn = document.getElementById('btn-auto-strum');
-      if (autoStrumOnComplete) {
-        btn.textContent = '🎸 全押自動弾き ON';
+      if (isChordPlayMode) {
+        btn.textContent = '🎸 コード弾き';
         btn.className = 'px-2.5 py-1 rounded-md text-[10px] font-black tracking-wide bg-amber-500 text-stone-950 border border-amber-200 shadow active:scale-95 transition';
       } else {
-        btn.textContent = '🎸 全押自動弾き OFF';
-        btn.className = 'px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wide bg-stone-900 text-stone-400 border border-stone-700 active:scale-95 transition';
+        btn.textContent = '🎵 単音弾き';
+        btn.className = 'px-2.5 py-1 rounded-md text-[10px] font-black tracking-wide bg-teal-500 text-stone-950 border border-teal-200 shadow active:scale-95 transition';
       }
     }
 
@@ -1211,7 +1221,7 @@
         strumCurrentChord(false);
       });
 
-      document.getElementById('btn-auto-strum').addEventListener('click', toggleAutoStrumMode);
+      document.getElementById('btn-auto-strum').addEventListener('click', togglePlayMode);
       document.getElementById('btn-flip-neck').addEventListener('click', toggleNeckMirror);
       document.getElementById('btn-auto-play').addEventListener('click', toggleAutoProgression);
       document.getElementById('btn-bpm').addEventListener('click', cycleBpm);
