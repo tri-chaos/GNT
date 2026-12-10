@@ -233,8 +233,8 @@
       </div>
     </header>
 
-    <!-- 下部：実物構造のギターネック（画面高さの72%・下端ジェスチャー誤爆防止の安全余白付き） -->
-    <main id="neck-wrapper" class="relative w-full h-[72%] flex flex-col bg-[#160d08] shadow-2xl pb-[max(14px,env(safe-area-inset-bottom))] px-[max(8px,env(safe-area-inset-left))]">
+    <!-- 下部：実物構造のギターネック（画面高さの72%・下端ジェスチャー誤爆防止のバインディング余白強化） -->
+    <main id="neck-wrapper" class="relative w-full h-[72%] flex flex-col bg-[#160d08] shadow-2xl pb-[max(28px,env(safe-area-inset-bottom))] px-[max(12px,env(safe-area-inset-left))]">
       
       <!-- ローズウッド指板本体（タッチ領域） -->
       <div id="fretboard" class="rosewood-board relative w-full h-full flex overflow-hidden rounded-t-md border-b-[3px] border-[#4e3222]">
@@ -260,6 +260,19 @@
     /**
      * ブラウザ標準のピンチ・エッジスワイプ抑止（横スクロール領域内のスライドは許可）
      */
+    document.addEventListener('touchstart', (e) => {
+      if (e.target && e.target.closest('.scroll-x-area')) {
+        return;
+      }
+      // 画面下端・左右端のエッジスワイプ開始を抑止
+      if (e.touches && e.touches.length > 0) {
+        const t = e.touches[0];
+        if (t.clientY > window.innerHeight - 28 || t.clientX < 20 || t.clientX > window.innerWidth - 20) {
+          if (e.cancelable) e.preventDefault();
+        }
+      }
+    }, { passive: false });
+
     document.addEventListener('touchmove', (e) => {
       if (e.target && e.target.closest('.scroll-x-area')) {
         return;
@@ -906,9 +919,9 @@
           pointerLastPickStr.set(e.pointerId, pos.centerStringIdx);
           pickStringAt(pos.centerStringIdx);
         } else {
-          pos.strings.forEach((sIdx, idx) => {
+          // コードトーンが全て揃うまでは単音を鳴らさず押弦状態のみ更新
+          pos.strings.forEach((sIdx) => {
             userPressedFrets[sIdx] = pos.fret;
-            pluckStringSound(sIdx, pos.fret, idx * 0.018);
           });
           updateMarkersDisplay();
           checkCompleteChordAndAutoStrum();
@@ -937,7 +950,6 @@
           for (const sIdx of pos.strings) {
             if (userPressedFrets[sIdx] !== pos.fret) {
               userPressedFrets[sIdx] = pos.fret;
-              pluckStringSound(sIdx, pos.fret, 0);
               changed = true;
             }
           }
