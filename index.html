@@ -26,6 +26,8 @@
       width: 100vw;
       height: 100dvh;
       overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
       background-color: #0d0907;
       font-family: 'Inter', sans-serif;
       color: #f8fafc;
@@ -144,6 +146,12 @@
       transition: transform 0.1s ease, opacity 0.12s ease;
     }
 
+    /* 横スクロール領域（コード進行・個別コード選択の横スライド許可） */
+    .scroll-x-area,
+    .scroll-x-area * {
+      touch-action: pan-x;
+    }
+
     /* 横スクロールバー非表示 */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -158,11 +166,11 @@
 
   <div id="app-root" class="flex flex-col justify-between bg-[#120d0a] select-none overflow-hidden">
 
-    <!-- 上部：コントロール＆コード選択パネル（通知バー誤操作防止のため上部配置・高さ28%） -->
-    <header class="w-full h-[28%] bg-gradient-to-b from-[#090605] to-[#1a110b] px-3 py-1.5 flex items-center justify-between gap-2.5 border-b-2 border-[#3b2618] shadow-xl pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[max(0.35rem,env(safe-area-inset-top))]">
+    <!-- 上部：コントロール＆コード選択パネル（高さ28%・左右反転時はflex-row-reverseで操作系を右側へ移動） -->
+    <header id="control-header" class="w-full h-[28%] bg-gradient-to-b from-[#090605] to-[#1a110b] px-3 py-1.5 flex flex-row items-center justify-between gap-2.5 border-b-2 border-[#3b2618] shadow-xl pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[max(0.35rem,env(safe-area-inset-top))]">
       
-      <!-- 一番左：ストローク演奏ボタン＆その右隣にコード進行1つ戻るボタン -->
-      <div class="flex items-center gap-2 shrink-0">
+      <!-- ストローク演奏ボタン＆コード進行1つ戻るボタン -->
+      <div id="strum-control-group" class="flex flex-row items-center gap-2 shrink-0">
         <button id="btn-strum" class="px-4 py-3 rounded-xl bg-gradient-to-b from-amber-500 to-amber-700 hover:from-amber-400 hover:to-amber-600 active:scale-95 text-stone-950 font-black text-sm tracking-wide shadow-lg shadow-amber-900/50 border border-amber-300/50 flex items-center gap-1.5">
           <span>STRUM</span>
           <span class="text-base">♪</span>
@@ -179,7 +187,7 @@
           <button id="btn-auto-strum" class="px-2.5 py-1 rounded-md text-[10px] font-black tracking-wide bg-amber-500 text-stone-950 border border-amber-200 shadow active:scale-95 transition">
             🎸 全押自動弾き ON
           </button>
-          <button id="btn-flip-neck" class="px-2 py-1 rounded-md text-[10px] font-black tracking-wide bg-sky-500 text-stone-950 border border-sky-200 shadow active:scale-95 transition">
+          <button id="btn-flip-neck" class="px-2.5 py-1 rounded-md text-[10px] font-black tracking-wide bg-sky-500 text-stone-950 border border-sky-200 shadow active:scale-95 transition">
             ⇄ 左右反転
           </button>
         </div>
@@ -193,16 +201,16 @@
         </div>
       </div>
 
-      <!-- 中央：コード進行＆大型化した個別コード選択ボタン -->
+      <!-- 中央：コード進行＆大型化した個別コード選択ボタン（横スライド許可） -->
       <div class="flex-1 flex flex-col justify-center gap-1.5 overflow-hidden">
         <!-- 上段：コードチェンジ進行パターン -->
-        <div id="progression-buttons" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+        <div id="progression-buttons" class="scroll-x-area flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
 
-        <!-- 下段：個別コード選択リスト（大きく・間隔広め） -->
-        <div id="chord-buttons" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-0.5"></div>
+        <!-- 下段：個別コード選択リスト -->
+        <div id="chord-buttons" class="scroll-x-area flex items-center gap-2.5 overflow-x-auto no-scrollbar py-0.5"></div>
       </div>
 
-      <!-- 一番右：現在のコード情報＆進行ステータス枠 -->
+      <!-- 現在のコード情報＆進行ステータス枠（右利き時は右端・左利き反転時は左端） -->
       <div class="flex items-center gap-2.5 shrink-0 bg-black/55 border border-amber-900/40 rounded-xl px-2.5 py-1.5">
         <div class="flex flex-col items-center justify-center min-w-[3.4rem]">
           <span id="current-chord-name" class="text-2xl sm:text-3xl font-black text-amber-400 leading-none tracking-tight">C</span>
@@ -219,18 +227,17 @@
             <span class="w-2 h-2 rounded-full bg-amber-950 border border-amber-700/40 transition-colors" data-beat="1"></span>
             <span class="w-2 h-2 rounded-full bg-amber-950 border border-amber-700/40 transition-colors" data-beat="2"></span>
             <span class="w-2 h-2 rounded-full bg-amber-950 border border-amber-700/40 transition-colors" data-beat="3"></span>
-            <span id="prog-step-label" class="text-[9px] font-bold text-amber-300/70 ml-1">FREE</span>
+            <span id="prog-step-label" class="text-[10px] font-bold text-amber-300/80 ml-1">FREE</span>
           </div>
         </div>
       </div>
-
     </header>
 
-    <!-- 下部：実物構造のギターネック（画面高さの72%・6弦が上・ナットが右） -->
-    <main id="neck-wrapper" class="relative w-full h-[72%] flex flex-col shadow-2xl pb-[env(safe-area-inset-bottom)]">
+    <!-- 下部：実物構造のギターネック（画面高さの72%・下端ジェスチャー誤爆防止の安全余白付き） -->
+    <main id="neck-wrapper" class="relative w-full h-[72%] flex flex-col bg-[#160d08] shadow-2xl pb-[max(14px,env(safe-area-inset-bottom))] px-[max(8px,env(safe-area-inset-left))]">
       
       <!-- ローズウッド指板本体（タッチ領域） -->
-      <div id="fretboard" class="rosewood-board relative w-full h-full flex overflow-hidden pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
+      <div id="fretboard" class="rosewood-board relative w-full h-full flex overflow-hidden rounded-t-md border-b-[3px] border-[#4e3222]">
         
         <!-- 3フレット インレイ（実物同様の丸ドット） -->
         <div id="inlay-layer" class="absolute inset-0 pointer-events-none z-0"></div>
@@ -239,7 +246,7 @@
         <div id="fret-grid" class="relative w-full h-full flex z-10 pointer-events-none"></div>
 
         <!-- 6本の弦と押弦ガイド・タッチマーカー（6弦が上、1弦が下） -->
-        <div id="strings-layer" class="absolute inset-0 flex flex-col justify-between py-2.5 z-20 pointer-events-none"></div>
+        <div id="strings-layer" class="absolute inset-0 flex flex-col justify-between py-3 z-20 pointer-events-none"></div>
 
         <!-- セーハ（バレーコード）連結バー表示レイヤー -->
         <div id="barre-layer" class="absolute inset-0 z-25 pointer-events-none"></div>
@@ -250,6 +257,20 @@
   </div>
 
   <script>
+    /**
+     * ブラウザ標準のピンチ・エッジスワイプ抑止（横スクロール領域内のスライドは許可）
+     */
+    document.addEventListener('touchmove', (e) => {
+      if (e.target && e.target.closest('.scroll-x-area')) {
+        return;
+      }
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+
+    document.addEventListener('gesturestart', (e) => {
+      e.preventDefault();
+    });
+
     /**
      * PWA Service Worker 登録
      */
@@ -465,7 +486,7 @@
     let autoReleaseTimer = null;
     const AUTO_RELEASE_DELAY_MS = 350;
 
-    // 初期状態：ナットが右・6弦が上
+    // 初期状態：右利き構え（ナットが右・6弦が上）
     let isNeckMirrored = true;
     let autoStrumOnComplete = true;
     let hasTriggeredAutoStrum = false;
@@ -492,7 +513,7 @@
       stringsLayer.innerHTML = '';
 
       if (isNeckMirrored) {
-        // ナット右・1F〜4Fが左方向へ並ぶ配置
+        // 右利き構え：ナット右・1F〜4Fが左方向へ並ぶ配置
         for (let f = TOTAL_FRETS; f >= 1; f--) {
           const fretCell = document.createElement('div');
           fretCell.style.width = `${fretColRatios[f - 1]}%`;
@@ -514,7 +535,7 @@
         openCell.appendChild(nutBar);
         fretGrid.appendChild(openCell);
       } else {
-        // 通常（左ナット・1F〜4F右方向）
+        // 左利き構え：左ナット・1F〜4F右方向
         const openCell = document.createElement('div');
         openCell.style.width = `${NUT_WIDTH_PCT}%`;
         openCell.className = 'h-full relative flex items-center justify-center bg-black/45 shrink-0';
@@ -718,14 +739,33 @@
       }
     }
 
+    /**
+     * 左右反転（左利き構え切替）：指板と同時に上部コントロールパネルの左右配置も反転
+     */
     function toggleNeckMirror() {
       isNeckMirrored = !isNeckMirrored;
       const btn = document.getElementById('btn-flip-neck');
+      const header = document.getElementById('control-header');
+      const strumGroup = document.getElementById('strum-control-group');
+
       if (isNeckMirrored) {
-        btn.className = 'px-2 py-1 rounded-md text-[10px] font-black tracking-wide bg-sky-500 text-stone-950 border border-sky-200 shadow active:scale-95 transition';
+        // 右利き構え（ナット右・操作系左）
+        btn.textContent = '⇄ 左右反転';
+        btn.className = 'px-2.5 py-1 rounded-md text-[10px] font-black tracking-wide bg-sky-500 text-stone-950 border border-sky-200 shadow active:scale-95 transition';
+        header.classList.remove('flex-row-reverse');
+        header.classList.add('flex-row');
+        strumGroup.classList.remove('flex-row-reverse');
+        strumGroup.classList.add('flex-row');
       } else {
-        btn.className = 'px-2 py-1 rounded-md text-[10px] font-bold tracking-wide bg-stone-900 text-sky-300 border border-sky-700/50 active:scale-95 transition';
+        // 左利き構え（ナット左・STRUMやスイッチ類を右側へ移動）
+        btn.textContent = '⇄ 左利き ON';
+        btn.className = 'px-2.5 py-1 rounded-md text-[10px] font-black tracking-wide bg-purple-500 text-white border border-purple-200 shadow active:scale-95 transition';
+        header.classList.remove('flex-row');
+        header.classList.add('flex-row-reverse');
+        strumGroup.classList.remove('flex-row');
+        strumGroup.classList.add('flex-row-reverse');
       }
+
       buildFretboardDOM();
       updateMarkersDisplay();
     }
@@ -968,10 +1008,10 @@
       const btn = document.getElementById('btn-auto-strum');
       if (autoStrumOnComplete) {
         btn.textContent = '🎸 全押自動弾き ON';
-        btn.className = 'shrink-0 px-2.5 py-1 rounded-md text-[10px] font-black tracking-wide bg-amber-500 text-stone-950 border border-amber-200 shadow active:scale-95 transition';
+        btn.className = 'px-2.5 py-1 rounded-md text-[10px] font-black tracking-wide bg-amber-500 text-stone-950 border border-amber-200 shadow active:scale-95 transition';
       } else {
         btn.textContent = '🎸 全押自動弾き OFF';
-        btn.className = 'shrink-0 px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wide bg-stone-900 text-stone-400 border border-stone-700 active:scale-95 transition';
+        btn.className = 'px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wide bg-stone-900 text-stone-400 border border-stone-700 active:scale-95 transition';
       }
     }
 
@@ -1039,7 +1079,7 @@
         if (idx === activeBeat) {
           dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24] transition-colors';
         } else {
-          dot.className = 'w-2 h-2 rounded-full bg-amber-950 border border-amber-700/40 transition-colors';
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-950 border border-amber-700/40 transition-colors';
         }
       });
     }
@@ -1059,7 +1099,7 @@
       beatCount = 0;
       const btn = document.getElementById('btn-auto-play');
       btn.textContent = '■ 停止';
-      btn.className = 'shrink-0 px-2.5 py-1 rounded-md text-[10px] font-black tracking-wide bg-red-600 text-white border border-red-300 active:scale-95 transition';
+      btn.className = 'flex-1 px-2.5 py-1 rounded-md text-[10px] font-black tracking-wide bg-red-600 text-white border border-red-300 active:scale-95 transition';
 
       updateBeatUI(0);
       strumCurrentChord(false);
@@ -1084,7 +1124,7 @@
       const btn = document.getElementById('btn-auto-play');
       if (btn) {
         btn.textContent = '▶ 自動進行';
-        btn.className = 'shrink-0 px-2.5 py-1 rounded-md text-[10px] font-black tracking-wide bg-emerald-950/90 text-emerald-300 border border-emerald-600/50 active:scale-95 transition';
+        btn.className = 'flex-1 px-2.5 py-1 rounded-md text-[10px] font-black tracking-wide bg-emerald-950/90 text-emerald-300 border border-emerald-600/50 active:scale-95 transition';
       }
       updateBeatUI(-1);
     }
