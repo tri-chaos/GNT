@@ -189,7 +189,7 @@
         </button>
       </div>
 
-      <!-- モード操作ボタン群（上段：AUTO・L/R切替・全画面 / 下段：ビートパターン＆BPM） -->
+      <!-- モード操作ボタン群（上段：AUTO・L/R切替・全画面 / 下段：ビートジャンル＆パターン＆BPM） -->
       <div class="flex flex-col justify-center gap-1.5 shrink-0">
         <div class="flex items-center gap-2">
           <button id="btn-auto-play" class="px-2.5 py-1 rounded-md text-[10px] font-black tracking-wide bg-emerald-950/90 text-emerald-300 border border-emerald-600/50 active:scale-95 transition">
@@ -202,19 +202,27 @@
             ⛶
           </button>
         </div>
-        <div class="flex items-center gap-1.5">
-          <button id="btn-stroke-pattern" class="flex-1 px-2 py-1 rounded-md text-[10px] font-black tracking-wide bg-amber-500 text-stone-950 border border-amber-200 shadow active:scale-95 transition">
-            8ビート
+        <div class="flex items-center gap-1">
+          <button id="btn-stroke-genre" title="リズムジャンル切替" class="px-1.5 py-1 rounded-md text-[10px] font-black tracking-tight bg-amber-700 text-amber-100 border border-amber-400/50 shadow active:scale-95 transition">
+            定番
           </button>
-          <button id="btn-bpm" class="px-2 py-1 rounded-md text-[10px] font-bold bg-stone-900 text-amber-300 border border-amber-700/40 active:scale-95 transition">
+          <button id="btn-stroke-pattern" title="ストローク／アルペジオパターン切替" class="flex-1 px-2 py-1 rounded-md text-[10px] font-black tracking-tight bg-amber-500 text-stone-950 border border-amber-200 shadow active:scale-95 transition truncate max-w-[6.8rem]">
+            8ビート(キレ)
+          </button>
+          <button id="btn-bpm" class="px-1.5 py-1 rounded-md text-[10px] font-bold bg-stone-900 text-amber-300 border border-amber-700/40 active:scale-95 transition">
             BPM 80
           </button>
         </div>
       </div>
 
-      <!-- 中央：コード進行＆個別コード選択リスト（長押しでカスタム進行作成可能） -->
+      <!-- 中央：ジャンル別コード進行＆個別コード選択リスト（長押しでカスタム進行作成可能） -->
       <div class="flex-1 flex flex-col justify-center gap-1.5 overflow-hidden">
-        <div id="progression-buttons" class="scroll-x-area flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+        <div class="flex items-center gap-1.5 overflow-hidden">
+          <button id="btn-prog-genre" title="コード進行ジャンル切替" class="shrink-0 px-2 py-1 rounded-lg font-black text-[10px] bg-amber-800/95 text-amber-100 border border-amber-400/50 shadow active:scale-95 transition">
+            定番
+          </button>
+          <div id="progression-buttons" class="scroll-x-area flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+        </div>
         <div id="chord-buttons" class="scroll-x-area flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
       </div>
 
@@ -383,6 +391,7 @@
     let guitarCompressor = null;
     let audioInitialized = false;
     const OPEN_MIDI = [64, 59, 55, 50, 45, 40]; // 1弦(E4) 〜 6弦(E2)
+    const activeStringVoices = [null, null, null, null, null, null];
 
     function ensureAudioReady() {
       if (!audioInitialized) {
@@ -391,7 +400,6 @@
           if (!AudioContextClass) return;
           audioCtx = new AudioContextClass();
 
-          // 複数弦同時発音時の音割れ・クリップノイズを完全に防ぐコンプレッサー
           guitarCompressor = audioCtx.createDynamicsCompressor();
           guitarCompressor.threshold.setValueAtTime(-16, audioCtx.currentTime);
           guitarCompressor.knee.setValueAtTime(18, audioCtx.currentTime);
@@ -402,14 +410,12 @@
           guitarMasterGain = audioCtx.createGain();
           guitarMasterGain.gain.value = 0.85;
 
-          // 温かみのある木製ボディ共鳴（220Hz）
           const bodyLowPeak = audioCtx.createBiquadFilter();
           bodyLowPeak.type = 'peaking';
           bodyLowPeak.frequency.value = 220;
           bodyLowPeak.Q.value = 1.2;
           bodyLowPeak.gain.value = 2.6;
 
-          // ジャキジャキした金属的倍音を穏やかに整えるローパス＋透明感シェルフ
           const smoothLowpass = audioCtx.createBiquadFilter();
           smoothLowpass.type = 'lowpass';
           smoothLowpass.frequency.value = 3400;
@@ -420,7 +426,6 @@
           clarityShelf.frequency.value = 2400;
           clarityShelf.gain.value = 1.2;
 
-          // 自然な空気感・透明感を与えるステレオルームリバーブ
           guitarConvolver = audioCtx.createConvolver();
           const irSeconds = 1.45;
           const irLength = Math.floor(audioCtx.sampleRate * irSeconds);
@@ -464,10 +469,50 @@
       }
     }
 
-    /**
-     * 透明感の高いアコースティックギター単音合成（Karplus-Strong拡張物理モデル）
-     */
-    function pluckStringSound(stringIdx, fret, delaySec = 0, velocity = 1.0) {
+    function dampAllActiveStrings(atTime, releaseSec = 0.028) {
+      if (!audioCtx) return;
+      for (let s = 0; s < 6; s++) {
+        const voice = activeStringVoices[s];
+        if (voice && voice.gainNode) {
+          try {
+            voice.gainNode.gain.cancelScheduledValues(atTime);
+            voice.gainNode.gain.setTargetAtTime(0.0001, atTime, releaseSec * 0.35);
+            voice.source.stop(atTime + releaseSec + 0.02);
+          } catch (e) {}
+          activeStringVoices[s] = null;
+        }
+      }
+    }
+
+    function playPercussiveMuteSound(velocity = 0.85) {
+      ensureAudioReady();
+      if (!audioCtx || !guitarBodyFilter) return;
+
+      const now = audioCtx.currentTime;
+      dampAllActiveStrings(now, 0.018);
+
+      const dur = 0.055;
+      const len = Math.floor(audioCtx.sampleRate * dur);
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const env = Math.pow(1 - i / len, 2.6);
+        data[i] = (Math.random() * 2 - 1) * env * 0.42 * velocity;
+      }
+
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1450, now);
+      bp.Q.setValueAtTime(1.8, now);
+
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.connect(bp);
+      bp.connect(guitarBodyFilter);
+      src.start(now);
+    }
+
+    function pluckStringSound(stringIdx, fret, delaySec = 0, velocity = 1.0, staccato = false) {
       ensureAudioReady();
       if (!audioCtx || !guitarBodyFilter) return;
 
@@ -478,21 +523,20 @@
       const periodInt = Math.max(2, Math.floor(period));
       const frac = period - periodInt;
 
-      const durationSec = midiNumber < 55 ? 2.4 : 1.95;
+      const durationSec = staccato ? 0.32 : (midiNumber < 55 ? 2.4 : 1.95);
       const totalSamples = Math.floor(sampleRate * durationSec);
       const buffer = audioCtx.createBuffer(1, totalSamples, sampleRate);
       const out = buffer.getChannelData(0);
 
       const delayLine = new Float32Array(periodInt + 2);
-      const pluckPos = Math.max(1, Math.floor(periodInt * 0.26));
+      const pluckPos = Math.max(1, Math.floor(periodInt * 0.25));
 
-      // ジャキジャキ感を抑え、澄んだ基音と柔らかな指弾き・ピック立ち上がりをブレンド
       const excitation = new Float32Array(periodInt);
       for (let i = 0; i < periodInt; i++) {
         const win = Math.sin((Math.PI * i) / periodInt);
-        const softNoise = (Math.random() * 2 - 1) * 0.28;
-        const fundamental = Math.sin((2 * Math.PI * i) / periodInt) * 0.72;
-        const secondHarmonic = Math.sin((4 * Math.PI * i) / periodInt) * 0.16;
+        const softNoise = (Math.random() * 2 - 1) * 0.30;
+        const fundamental = Math.sin((2 * Math.PI * i) / periodInt) * 0.70;
+        const secondHarmonic = Math.sin((4 * Math.PI * i) / periodInt) * 0.18;
         excitation[i] = (softNoise + fundamental + secondHarmonic) * win;
       }
 
@@ -501,10 +545,12 @@
         delayLine[i] = excitation[i] - 0.55 * delayed;
       }
 
-      const brightness = midiNumber < 52 ? 0.50 : 0.47;
-      const loopGain = midiNumber < 52
-        ? Math.pow(0.0014, 1 / (freq * 2.35))
-        : Math.pow(0.0012, 1 / (freq * 1.9));
+      const brightness = midiNumber < 52 ? 0.51 : 0.48;
+      const loopGain = staccato
+        ? Math.pow(0.01, 1 / (freq * 0.35))
+        : (midiNumber < 52
+          ? Math.pow(0.0014, 1 / (freq * 2.35))
+          : Math.pow(0.0012, 1 / (freq * 1.9)));
 
       let ptr = 0;
       let prevFiltered = 0;
@@ -531,9 +577,10 @@
         dcX1 = interpSample;
         dcY1 = dcOut;
 
-        const attackEnv = i < sampleRate * 0.006 ? (i / (sampleRate * 0.006)) : 1.0;
-        const releaseEnv = i > totalSamples - sampleRate * 0.16
-          ? Math.max(0, (totalSamples - i) / (sampleRate * 0.16))
+        const attackEnv = i < sampleRate * 0.0035 ? (i / (sampleRate * 0.0035)) : 1.0;
+        const releaseTail = staccato ? 0.06 : 0.16;
+        const releaseEnv = i > totalSamples - sampleRate * releaseTail
+          ? Math.max(0, (totalSamples - i) / (sampleRate * releaseTail))
           : 1.0;
 
         out[i] = dcOut * attackEnv * releaseEnv;
@@ -551,10 +598,26 @@
       }
 
       const startTime = audioCtx.currentTime + delaySec;
+
+      const prevVoice = activeStringVoices[stringIdx];
+      if (prevVoice && prevVoice.gainNode) {
+        try {
+          prevVoice.gainNode.gain.cancelScheduledValues(startTime);
+          prevVoice.gainNode.gain.setTargetAtTime(0.0001, startTime, 0.008);
+          prevVoice.source.stop(startTime + 0.03);
+        } catch (e) {}
+      }
+
+      const voiceGain = audioCtx.createGain();
+      voiceGain.gain.setValueAtTime(1.0, startTime);
+
       const source = audioCtx.createBufferSource();
       source.buffer = buffer;
-      source.connect(guitarBodyFilter);
+      source.connect(voiceGain);
+      voiceGain.connect(guitarBodyFilter);
       source.start(startTime);
+
+      activeStringVoices[stringIdx] = { source, gainNode: voiceGain };
 
       setTimeout(() => {
         const strEl = document.getElementById(`string-wire-${stringIdx}`);
@@ -585,54 +648,174 @@
     };
 
     /**
-     * 定番コードチェンジ進行パターン（全15種類）
+     * ジャンル別コード進行パターン定義（全5ジャンル）
      */
-    const PROGRESSIONS = [
-      { id: 'royal',      name: '王道 (C-G-Am-F)',        chords: ['C', 'G', 'Am', 'F'] },
-      { id: 'canon',      name: 'カノン (C-G-Am-Em)',      chords: ['C', 'G', 'Am', 'Em'] },
-      { id: 'komuro',     name: '小室進行 (Am-F-G-C)',     chords: ['Am', 'F', 'G', 'C'] },
-      { id: 'pop_g',      name: '定番G (G-Em-C-D)',        chords: ['G', 'Em', 'C', 'D'] },
-      { id: 'jpop_cadd9', name: '弾語り (Cadd9-G-Em-D)',   chords: ['Cadd9', 'G', 'Em', 'D'] },
-      { id: 'jpop_fmaj7', name: 'J-POP (Fmaj7-G-Em-Am)',   chords: ['Fmaj7', 'G', 'Em', 'Am'] },
-      { id: 'folk_c',     name: 'フォーク (C-Am-F-G7)',    chords: ['C', 'Am', 'F', 'G7'] },
-      { id: 'sad_minor',  name: '切な系 (Am-Dm-G-C)',      chords: ['Am', 'Dm', 'G', 'C'] },
-      { id: 'ballad_g',   name: 'バラード (G-D-Em-C)',     chords: ['G', 'D', 'Em', 'C'] },
-      { id: 'rock_e',     name: 'ロック (E-A-D-A)',        chords: ['E', 'A', 'D', 'A'] },
-      { id: 'blues_e',    name: 'ブルース (E-A-E-A)',      chords: ['E', 'A', 'E', 'A'] },
-      { id: 'f_train',    name: 'F克服 (C-F-G-C)',         chords: ['C', 'F', 'G', 'C'] },
-      { id: 'f_em_train', name: 'F連続 (Em-F-G-C)',        chords: ['Em', 'F', 'G', 'C'] },
-      { id: 'seventh',    name: '7th循環 (Dm-G7-C-Am)',    chords: ['Dm', 'G7', 'C', 'Am'] },
-      { id: 'basic_cg',   name: '基本往復 (C-G-C-G)',      chords: ['C', 'G', 'C', 'G'] }
+    const PROGRESSION_GENRES = [
+      {
+        id: 'standard',
+        genreLabel: '定番',
+        progressions: [
+          { id: 'royal',  name: '王道 (C-G-Am-F)',   chords: ['C', 'G', 'Am', 'F'] },
+          { id: 'canon',  name: 'カノン (C-G-Am-Em)', chords: ['C', 'G', 'Am', 'Em'] },
+          { id: 'komuro', name: '小室 (Am-F-G-C)',   chords: ['Am', 'F', 'G', 'C'] },
+          { id: 'pop_g',  name: '定番G (G-Em-C-D)',  chords: ['G', 'Em', 'C', 'D'] }
+        ]
+      },
+      {
+        id: 'jpop',
+        genreLabel: 'J-POP',
+        progressions: [
+          { id: 'jpop_cadd9', name: '弾語り (Cadd9-G-Em-D)', chords: ['Cadd9', 'G', 'Em', 'D'] },
+          { id: 'jpop_fmaj7', name: '透明感 (Fmaj7-G-Em-Am)', chords: ['Fmaj7', 'G', 'Em', 'Am'] },
+          { id: 'sad_minor',  name: '切な系 (Am-Dm-G-C)',    chords: ['Am', 'Dm', 'G', 'C'] },
+          { id: 'ballad_g',   name: 'バラード (G-D-Em-C)',   chords: ['G', 'D', 'Em', 'C'] }
+        ]
+      },
+      {
+        id: 'world',
+        genreLabel: '海外',
+        progressions: [
+          { id: 'andalusian', name: 'アンダルシア (Am-G-F-E)',     chords: ['Am', 'G', 'F', 'E'] },
+          { id: 'latin_turn', name: 'ラテン循環 (Dm-G7-C-Am)',     chords: ['Dm', 'G7', 'C', 'Am'] },
+          { id: 'standbyme',  name: '50s洋楽 (C-Am-F-G)',         chords: ['C', 'Am', 'F', 'G'] },
+          { id: 'celtic_g',   name: 'アイリッシュ (G-C-D-G)',      chords: ['G', 'C', 'D', 'G'] }
+        ]
+      },
+      {
+        id: 'rock',
+        genreLabel: 'ロック',
+        progressions: [
+          { id: 'rock_e',   name: 'ロック王道 (E-A-D-A)',   chords: ['E', 'A', 'D', 'A'] },
+          { id: 'blues_e',  name: 'ブルース (E-A-E-A)',     chords: ['E', 'A', 'E', 'A'] },
+          { id: 'rock_a',   name: 'ドライブA (A-D-E-A)',    chords: ['A', 'D', 'E', 'A'] },
+          { id: 'surf_c',   name: 'サーフ (C-Am-Dm-G7)',    chords: ['C', 'Am', 'Dm', 'G7'] }
+        ]
+      },
+      {
+        id: 'practice',
+        genreLabel: '基礎',
+        progressions: [
+          { id: 'f_train',    name: 'F克服 (C-F-G-C)',       chords: ['C', 'F', 'G', 'C'] },
+          { id: 'f_em_train', name: 'F連続 (Em-F-G-C)',      chords: ['Em', 'F', 'G', 'C'] },
+          { id: 'basic_cg',   name: '基本往復 (C-G-C-G)',    chords: ['C', 'G', 'C', 'G'] },
+          { id: 'minor_loop', name: 'マイナー往復 (Am-Em)',  chords: ['Am', 'Em', 'Am', 'Em'] }
+        ]
+      }
     ];
 
     /**
-     * ストロークパターン定義（16分音符 16ステップ／1小節）
+     * ジャンル別ストローク＆アルペジオパターン定義（16分音符 16ステップ／1小節）
      */
-    const STROKE_PATTERNS = [
+    const STROKE_GENRES = [
       {
         id: 'off',
-        label: 'パターン OFF',
-        steps: ['-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-']
+        genreLabel: 'OFF',
+        patterns: [
+          {
+            id: 'off',
+            label: 'パターン OFF',
+            steps: ['-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-']
+          }
+        ]
       },
       {
-        id: '8beat',
-        label: '8ビート',
-        steps: ['D', '-', 'D', '-', 'D', '-', 'U', '-', '-', '-', 'U', '-', 'D', '-', 'U', '-']
-      },
-      {
-        id: '4beat',
-        label: '4分ダウン',
-        steps: ['D', '-', '-', '-', 'D', '-', '-', '-', 'D', '-', '-', '-', 'D', '-', '-', '-']
-      },
-      {
-        id: '16beat',
-        label: '16ビート',
-        steps: ['D', '-', 'D', 'U', 'D', '-', 'D', 'U', '-', 'U', 'D', 'U', 'D', '-', 'D', 'U']
+        id: 'pop',
+        genreLabel: '定番',
+        patterns: [
+          {
+            id: '8beat_sharp',
+            label: '8ビート(キレ)',
+            steps: ['D', '-', 'DS', '-', 'D', '-', 'US', '-', '-', '-', 'U', '-', 'DS', '-', 'US', '-']
+          },
+          {
+            id: '16beat_cut',
+            label: '16ビート刻み',
+            steps: ['DS', '-', 'DS', 'US', 'X', '-', 'DS', 'US', '-', 'US', 'DS', 'US', 'X', '-', 'DS', 'US']
+          },
+          {
+            id: '4beat_down',
+            label: '4分ダウン',
+            steps: ['D', '-', '-', '-', 'D', '-', '-', '-', 'D', '-', '-', '-', 'D', '-', '-', '-']
+          },
+          {
+            id: 'shuffle_pop',
+            label: 'シャッフル',
+            steps: ['D', '-', '-', 'US', 'X', '-', 'D', 'US', 'D', '-', '-', 'US', 'X', '-', 'D', 'US']
+          }
+        ]
       },
       {
         id: 'arpeggio',
-        label: 'アルペジオ',
-        steps: ['ARP0', '-', 'ARP1', '-', 'ARP2', '-', 'ARP3', '-', 'ARP4', '-', 'ARP3', '-', 'ARP2', '-', 'ARP1', '-']
+        genreLabel: 'アルペジオ',
+        patterns: [
+          {
+            id: 'arp_8th',
+            label: '8分アルペジオ',
+            steps: ['ARP0', '-', 'ARP1', '-', 'ARP2', '-', 'ARP3', '-', 'ARP2', '-', 'ARP1', '-', 'ARP2', '-', 'ARP3', '-']
+          },
+          {
+            id: 'arp_three_finger',
+            label: 'スリーフィンガー',
+            steps: ['ARP0', '-', 'ARP2', '-', 'ARP1', '-', 'ARP3', '-', 'ARP0', '-', 'ARP2', '-', 'ARP1', '-', 'ARP3', '-']
+          },
+          {
+            id: 'arp_16th_ballad',
+            label: '16分バラード',
+            steps: ['ARP0', 'ARP1', 'ARP2', 'ARP3', 'ARP4', 'ARP3', 'ARP2', 'ARP1', 'ARP0', 'ARP1', 'ARP2', 'ARP3', 'ARP4', 'ARP3', 'ARP2', 'ARP1']
+          },
+          {
+            id: 'arp_cascade',
+            label: '上昇下降アルペ',
+            steps: ['ARP0', '-', 'ARP1', '-', 'ARP2', '-', 'ARP3', '-', 'ARP4', '-', 'ARP3', '-', 'ARP2', '-', 'ARP1', '-']
+          }
+        ]
+      },
+      {
+        id: 'latin_world',
+        genreLabel: 'ラテン・海外',
+        patterns: [
+          {
+            id: 'flamenco_rumba',
+            label: 'フラメンコ・ルンバ',
+            steps: ['D', '-', '-', 'U', 'X', '-', 'U', '-', 'D', '-', 'U', '-', 'X', '-', 'U', '-']
+          },
+          {
+            id: 'spanish_rasgueado',
+            label: 'スパニッシュ連打',
+            steps: ['D', 'U', 'D', 'U', 'DS', '-', 'U', '-', 'D', 'U', 'D', 'U', 'X', '-', 'US', '-']
+          },
+          {
+            id: 'bossa_nova',
+            label: 'ボサノバ',
+            steps: ['ARP0', '-', 'DS', '-', '-', 'US', 'ARP0', '-', 'DS', '-', '-', 'US', 'DS', '-', 'US', '-']
+          },
+          {
+            id: 'reggae_ska',
+            label: 'レゲエ・スカ(裏)',
+            steps: ['-', '-', 'DS', 'US', '-', '-', 'DS', '-', '-', '-', 'DS', 'US', '-', '-', 'DS', '-']
+          }
+        ]
+      },
+      {
+        id: 'rock_funk',
+        genreLabel: 'ロック・ファンク',
+        patterns: [
+          {
+            id: 'funk_16th',
+            label: 'ファンクカッティング',
+            steps: ['DS', 'X', 'US', 'X', 'X', 'US', 'DS', 'X', 'DS', 'X', 'US', 'X', 'X', 'US', 'DS', 'US']
+          },
+          {
+            id: 'rock_8th_drive',
+            label: 'ロック8分刻み',
+            steps: ['DS', '-', 'DS', '-', 'D', '-', 'DS', '-', 'DS', '-', 'DS', '-', 'D', '-', 'DS', 'US']
+          },
+          {
+            id: 'country_gallop',
+            label: 'ギャロッピング',
+            steps: ['D', '-', 'DS', 'US', 'D', '-', 'DS', 'US', 'D', '-', 'DS', 'US', 'D', '-', 'DS', 'US']
+          }
+        ]
       }
     ];
 
@@ -681,13 +864,20 @@
     let hasTriggeredAutoStrum = false;
     let chordCompletedInStep = false;
 
-    // ストロークパターン＆STRUMホールド状態
-    let strokePatternIdx = 1; // 初期値：8ビート
+    // ジャンル別ストロークパターン＆STRUMホールド状態
+    let strokeGenreIdx = 1;   // 初期ジャンル：定番
+    let strokePatternIdx = 0; // 初期パターン：8ビート(キレ)
     let isStrumHolding = false;
     let strumHoldTimer = null;
     let strumHoldStep = 0;
 
-    // コード進行＆AUTO（押弦成功同期リズム自動進行）状態
+    function getCurrentStrokePattern() {
+      const genre = STROKE_GENRES[strokeGenreIdx] || STROKE_GENRES[1];
+      return genre.patterns[strokePatternIdx] || genre.patterns[0];
+    }
+
+    // コード進行ジャンル＆AUTO（押弦成功同期リズム自動進行）状態
+    let progGenreIdx = 0; // 初期進行ジャンル：定番
     let activeProgression = null;
     let progressionIndex = 0;
     let isAutoPlaying = false;
@@ -696,8 +886,13 @@
     let autoTickCount = 0;
     let autoPlayInterval = null;
 
+    function getCurrentGenreProgressions() {
+      const genre = PROGRESSION_GENRES[progGenreIdx] || PROGRESSION_GENRES[0];
+      return genre.progressions;
+    }
+
     /**
-     * 4. 指板DOMの初期化構築（縦向きOPEN・アイボリーナット・フレット番号なし）
+     * 4. 指板DOMの初期化構築（ナット右・6弦上対応・縦向きOPEN表示）
      */
     function buildFretboardDOM() {
       const fretGrid = document.getElementById('fret-grid');
@@ -709,7 +904,6 @@
       stringsLayer.innerHTML = '';
 
       if (isNeckMirrored) {
-        // 右利き構え(R)：ナット右・1F〜4Fが左方向へ並ぶ配置
         for (let f = TOTAL_FRETS; f >= 1; f--) {
           const fretCell = document.createElement('div');
           fretCell.style.width = `${fretColRatios[f - 1]}%`;
@@ -731,7 +925,6 @@
         openCell.appendChild(nutBar);
         fretGrid.appendChild(openCell);
       } else {
-        // 左利き構え(L)：左ナット・1F〜4F右方向
         const openCell = document.createElement('div');
         openCell.style.width = `${NUT_WIDTH_PCT}%`;
         openCell.className = 'h-full relative flex items-center justify-center bg-black/45 shrink-0';
@@ -781,12 +974,12 @@
 
         const guideEl = document.createElement('div');
         guideEl.id = `guide-marker-${s}`;
-        guideEl.className = 'finger-guide hidden absolute -translate-x-1/2 -translate-y-1/2 top-1/2 w-10 h-10 rounded-full border-[3px] border-amber-400 bg-amber-500/35 text-amber-100 font-black text-sm items-center justify-center shadow-lg pointer-events-none z-20';
+        guideEl.className = 'finger-guide hidden absolute -translate-x-1/2 -translate-y-1/2 top-1/2 w-11 h-11 rounded-full border-[3px] border-amber-400 bg-amber-500/35 text-amber-100 font-black text-base items-center justify-center shadow-lg pointer-events-none z-20';
         row.appendChild(guideEl);
 
         const userEl = document.createElement('div');
         userEl.id = `user-marker-${s}`;
-        userEl.className = 'hidden absolute -translate-x-1/2 -translate-y-1/2 top-1/2 w-11 h-11 rounded-full bg-white/95 text-stone-950 font-black text-sm items-center justify-center shadow-[0_0_18px_rgba(255,255,255,0.95)] ring-2 ring-amber-400 pointer-events-none z-30';
+        userEl.className = 'hidden absolute -translate-x-1/2 -translate-y-1/2 top-1/2 w-12 h-12 rounded-full bg-white/95 text-stone-950 font-black text-base items-center justify-center shadow-[0_0_18px_rgba(255,255,255,0.95)] ring-2 ring-amber-400 pointer-events-none z-30';
         row.appendChild(userEl);
 
         stringsLayer.appendChild(row);
@@ -818,7 +1011,7 @@
     function scheduleAutoRelease() {
       cancelAutoRelease();
       autoReleaseTimer = setTimeout(() => {
-        const shouldAdvance = chordCompletedInStep && activeProgression && !isAutoPlaying && !isNoteHoldActive;
+        const shouldAdvance = !isNoteHoldActive && chordCompletedInStep && activeProgression && !isAutoPlaying;
         userPressedFrets = [null, null, null, null, null, null];
         hasTriggeredAutoStrum = false;
         chordCompletedInStep = false;
@@ -840,24 +1033,22 @@
       statusRow.innerHTML = '';
       barreLayer.innerHTML = '';
 
-      // 上部の弦ステータス表示（6弦→1弦の順）
       for (let s = 5; s >= 0; s--) {
         const f = chord ? chord.frets[s] : 0;
         const badge = document.createElement('span');
         if (f === -1) {
-          badge.className = 'w-3.5 h-3.5 rounded text-[9px] font-black flex items-center justify-center bg-red-950/80 text-red-400 border border-red-700/50';
+          badge.className = 'w-4 h-4 rounded text-[10px] font-black flex items-center justify-center bg-red-950/80 text-red-400 border border-red-700/50';
           badge.textContent = '×';
         } else if (f === 0) {
-          badge.className = 'w-3.5 h-3.5 rounded text-[9px] font-black flex items-center justify-center bg-emerald-950/80 text-emerald-300 border border-emerald-700/50';
+          badge.className = 'w-4 h-4 rounded text-[10px] font-black flex items-center justify-center bg-emerald-950/80 text-emerald-300 border border-emerald-700/50';
           badge.textContent = '○';
         } else {
-          badge.className = 'w-3.5 h-3.5 rounded text-[9px] font-black flex items-center justify-center bg-amber-950/90 text-amber-300 border border-amber-700/50';
+          badge.className = 'w-4 h-4 rounded text-[10px] font-black flex items-center justify-center bg-amber-950/90 text-amber-300 border border-amber-700/50';
           badge.textContent = `${f}`;
         }
         statusRow.appendChild(badge);
       }
 
-      // ガイドのセーハバー描画（コード選択時のみ）
       if (chord && chord.barre) {
         const b = chord.barre;
         const leftPct = getFretCenterPct(b.fret);
@@ -867,14 +1058,13 @@
         const heightPct = ((bottomRow - topRow) / 6) * 100;
 
         const guideBar = document.createElement('div');
-        guideBar.className = 'absolute -translate-x-1/2 w-8 rounded-full border-2 border-amber-400/80 bg-amber-500/25 pointer-events-none';
+        guideBar.className = 'absolute -translate-x-1/2 w-9 rounded-full border-2 border-amber-400/80 bg-amber-500/25 pointer-events-none';
         guideBar.style.left = `${leftPct}%`;
-        guideBar.style.top = `calc(${topPct}% - 16px)`;
-        guideBar.style.height = `calc(${heightPct}% + 32px)`;
+        guideBar.style.top = `calc(${topPct}% - 18px)`;
+        guideBar.style.height = `calc(${heightPct}% + 36px)`;
         barreLayer.appendChild(guideBar);
       }
 
-      // ユーザーが同じフレットで複数弦を連続押弦している場合のセーハバー描画
       const fretGroups = {};
       for (let s = 0; s < 6; s++) {
         const uf = userPressedFrets[s];
@@ -895,15 +1085,14 @@
           const heightPct = ((bottomRow - topRow) / 6) * 100;
 
           const userBar = document.createElement('div');
-          userBar.className = 'absolute -translate-x-1/2 w-9 rounded-full bg-white/85 ring-2 ring-amber-400 shadow-[0_0_16px_rgba(255,255,255,0.85)] pointer-events-none';
+          userBar.className = 'absolute -translate-x-1/2 w-10 rounded-full bg-white/85 ring-2 ring-amber-400 shadow-[0_0_16px_rgba(255,255,255,0.85)] pointer-events-none';
           userBar.style.left = `${leftPct}%`;
-          userBar.style.top = `calc(${topPct}% - 16px)`;
-          userBar.style.height = `calc(${heightPct}% + 32px)`;
+          userBar.style.top = `calc(${topPct}% - 18px)`;
+          userBar.style.height = `calc(${heightPct}% + 36px)`;
           barreLayer.appendChild(userBar);
         }
       });
 
-      // 各弦のガイドマーカー＆ユーザー押弦マーカー更新
       for (let s = 0; s < 6; s++) {
         const guideEl = document.getElementById(`guide-marker-${s}`);
         const userEl = document.getElementById(`user-marker-${s}`);
@@ -938,7 +1127,7 @@
     }
 
     /**
-     * 左右反転（R / L 切替）：指板と同時に上部コントロールパネル・STRUM/NOTE左右位置も反転
+     * 左右反転（R:右利き / L:左利き）切替
      */
     function toggleNeckMirror() {
       isNeckMirrored = !isNeckMirrored;
@@ -948,7 +1137,6 @@
       const splitBox = document.getElementById('strum-note-split');
 
       if (isNeckMirrored) {
-        // 右利き構え (R)
         btn.textContent = 'R';
         btn.className = 'px-2.5 py-1 rounded-md text-[10px] font-black tracking-wide bg-sky-500 text-stone-950 border border-sky-200 shadow active:scale-95 transition';
         header.classList.remove('flex-row-reverse');
@@ -958,7 +1146,6 @@
         splitBox.classList.remove('flex-row-reverse');
         splitBox.classList.add('flex-row');
       } else {
-        // 左利き構え (L)
         btn.textContent = 'L';
         btn.className = 'px-2.5 py-1 rounded-md text-[10px] font-black tracking-wide bg-purple-500 text-white border border-purple-200 shadow active:scale-95 transition';
         header.classList.remove('flex-row');
@@ -973,18 +1160,61 @@
       updateMarkersDisplay();
     }
 
+    /**
+     * NOTEボタン押下中のみFREE単音弾きモードへ切り替え
+     */
+    function setNoteHoldState(active) {
+      if (isNoteHoldActive === active) return;
+      isNoteHoldActive = active;
+
+      const noteBtn = document.getElementById('btn-note-hold');
+      const nameEl = document.getElementById('current-chord-name');
+      const subEl = document.getElementById('current-chord-sub');
+
+      if (isNoteHoldActive) {
+        savedChordBeforeNoteHold = currentChordKey;
+        noteBtn.classList.add('ring-2', 'ring-white', 'brightness-125');
+        nameEl.textContent = 'FREE';
+        subEl.textContent = 'SINGLE NOTE';
+      } else {
+        noteBtn.classList.remove('ring-2', 'ring-white', 'brightness-125');
+        const restoreKey = savedChordBeforeNoteHold || 'C';
+        currentChordKey = restoreKey;
+        if (CHORDS[restoreKey]) {
+          nameEl.textContent = restoreKey;
+          subEl.textContent = CHORDS[restoreKey].sub;
+        }
+      }
+
+      updateProgressionButtonsUI();
+      updateMarkersDisplay();
+      syncAutoProgressionWithPressState();
+    }
+
     function hasAnyUserPressedFret() {
       return userPressedFrets.some(f => f !== null && f > 0);
     }
 
+    function advanceProgressionStep() {
+      if (!activeProgression) return;
+      progressionIndex = (progressionIndex + 1) % activeProgression.chords.length;
+      selectChord(activeProgression.chords[progressionIndex], true);
+    }
+
+    function prevProgressionStep() {
+      if (!activeProgression) return;
+      progressionIndex = (progressionIndex - 1 + activeProgression.chords.length) % activeProgression.chords.length;
+      selectChord(activeProgression.chords[progressionIndex], true);
+    }
+
     /**
-     * 現在選択中のコードの押弦に成功しているかどうかを判定
+     * 現在のコードが正しく押弦成功しているかどうか判定
      */
     function isCurrentChordSuccessfullyPressed() {
-      if (isNoteHoldActive) return false;
-      if (!currentChordKey || !CHORDS[currentChordKey]) {
+      if (isNoteHoldActive) {
         return hasAnyUserPressedFret();
       }
+      if (!currentChordKey || !CHORDS[currentChordKey]) return false;
 
       const chord = CHORDS[currentChordKey];
       let hasAnyFrettedNote = false;
@@ -1008,21 +1238,6 @@
       return hasAnyFrettedNote;
     }
 
-    function advanceProgressionStep() {
-      if (!activeProgression) return;
-      progressionIndex = (progressionIndex + 1) % activeProgression.chords.length;
-      selectChord(activeProgression.chords[progressionIndex], true);
-    }
-
-    function prevProgressionStep() {
-      if (!activeProgression) return;
-      progressionIndex = (progressionIndex - 1 + activeProgression.chords.length) % activeProgression.chords.length;
-      selectChord(activeProgression.chords[progressionIndex], true);
-    }
-
-    /**
-     * 現在のコードの押弦完了判定＆自動ストローク／AUTOビート同期起動
-     */
     function checkCompleteChordAndAutoStrum() {
       if (isNoteHoldActive || !currentChordKey) {
         hasTriggeredAutoStrum = false;
@@ -1030,11 +1245,10 @@
         return;
       }
 
-      const isMatched = isCurrentChordSuccessfullyPressed();
-
-      if (isMatched) {
+      if (isCurrentChordSuccessfullyPressed()) {
         chordCompletedInStep = true;
         if (isAutoPlaying) {
+          hasTriggeredAutoStrum = true;
           syncAutoProgressionWithPressState();
         } else if (!hasTriggeredAutoStrum) {
           hasTriggeredAutoStrum = true;
@@ -1047,7 +1261,7 @@
     }
 
     /**
-     * 6. マルチタッチ・指の腹＆縦なぞりセーハ・3本同時押し耐性対応
+     * 6. マルチタッチ・指の腹（セーハ）＆縦なぞりセーハ＆押弦中ピッキング対応
      */
     function getPositionFromEvent(clientX, clientY, touchHeight = 0) {
       const fb = document.getElementById('fretboard');
@@ -1108,10 +1322,10 @@
       const fToPlay = userPressedFrets[stringIdx] !== null
         ? userPressedFrets[stringIdx]
         : defaultFret;
-      pluckStringSound(stringIdx, fToPlay, 0, 1.05);
+      pluckStringSound(stringIdx, fToPlay, 0);
     }
 
-    function recalculatePressedFretsFromActivePointers() {
+    function recomputePressedFretsFromActivePointers() {
       const nextFrets = [null, null, null, null, null, null];
       for (const info of activePointers.values()) {
         if (info.fret >= 1 && Array.isArray(info.strings)) {
@@ -1140,14 +1354,14 @@
           pointerLastPickStr.set(e.pointerId, pos.centerStringIdx);
           pickStringAt(pos.centerStringIdx);
         } else {
-          let delay = 0;
-          pos.strings.forEach((sIdx) => {
-            userPressedFrets[sIdx] = pos.fret;
-            if (isNoteHoldActive) {
-              pluckStringSound(sIdx, pos.fret, delay, 1.05);
-              delay += 0.024;
-            }
-          });
+          recomputePressedFretsFromActivePointers();
+          if (isNoteHoldActive) {
+            let delay = 0;
+            pos.strings.forEach((sIdx) => {
+              pluckStringSound(sIdx, pos.fret, delay);
+              delay += 0.025;
+            });
+          }
           updateMarkersDisplay();
           checkCompleteChordAndAutoStrum();
         }
@@ -1158,17 +1372,12 @@
         const pos = getPositionFromEvent(e.clientX, e.clientY, e.height || 0);
 
         if (!activePointers.has(e.pointerId)) {
-          if (e.buttons > 0 || e.pressure > 0) {
+          if (pos.fret >= 1) {
             activePointers.set(e.pointerId, { fret: pos.fret, strings: [...pos.strings] });
             pointerSwipeFret.set(e.pointerId, pos.fret);
-            if (pos.fret >= 1) {
-              cancelAutoRelease();
-              pos.strings.forEach((sIdx) => {
-                userPressedFrets[sIdx] = pos.fret;
-              });
-              updateMarkersDisplay();
-              checkCompleteChordAndAutoStrum();
-            }
+            recomputePressedFretsFromActivePointers();
+            updateMarkersDisplay();
+            checkCompleteChordAndAutoStrum();
           }
           return;
         }
@@ -1186,42 +1395,37 @@
         }
 
         if (pos.fret >= 1 && pos.fret === startFret) {
-          let changed = false;
-          for (const sIdx of pos.strings) {
-            if (userPressedFrets[sIdx] !== pos.fret) {
-              userPressedFrets[sIdx] = pos.fret;
-              changed = true;
-              if (isNoteHoldActive) {
-                pluckStringSound(sIdx, pos.fret, 0, 1.05);
-              }
-            }
-          }
-          if (changed) {
+          const newlyAddedStrings = pos.strings.filter(sIdx => !prev.strings.includes(sIdx));
+          if (newlyAddedStrings.length > 0) {
             const merged = Array.from(new Set([...prev.strings, ...pos.strings]));
             activePointers.set(e.pointerId, { fret: pos.fret, strings: merged });
+            recomputePressedFretsFromActivePointers();
+            if (isNoteHoldActive) {
+              newlyAddedStrings.forEach((sIdx) => pluckStringSound(sIdx, pos.fret, 0));
+            }
             updateMarkersDisplay();
             checkCompleteChordAndAutoStrum();
           }
         }
       });
 
-      const handlePointerUp = (e) => {
+      const handlePointerRelease = (e) => {
         if (!activePointers.has(e.pointerId)) return;
         const info = activePointers.get(e.pointerId);
         activePointers.delete(e.pointerId);
         pointerSwipeFret.delete(e.pointerId);
         pointerLastPickStr.delete(e.pointerId);
 
-        let hasRemainingFretTouch = false;
+        let hasAnyFretTouch = false;
         for (const p of activePointers.values()) {
           if (p.fret >= 1) {
-            hasRemainingFretTouch = true;
+            hasAnyFretTouch = true;
             break;
           }
         }
 
-        if (hasRemainingFretTouch) {
-          recalculatePressedFretsFromActivePointers();
+        if (hasAnyFretTouch) {
+          recomputePressedFretsFromActivePointers();
           updateMarkersDisplay();
           checkCompleteChordAndAutoStrum();
         } else if (info && info.fret >= 1) {
@@ -1231,27 +1435,36 @@
 
       const handlePointerCancel = (e) => {
         if (!activePointers.has(e.pointerId)) return;
-        const info = activePointers.get(e.pointerId);
         activePointers.delete(e.pointerId);
         pointerSwipeFret.delete(e.pointerId);
         pointerLastPickStr.delete(e.pointerId);
 
-        if (activePointers.size === 0 && info && info.fret >= 1) {
-          scheduleAutoRelease();
+        if (hasAnyUserPressedFret()) {
+          cancelAutoRelease();
+          autoReleaseTimer = setTimeout(() => {
+            if (activePointers.size === 0) {
+              scheduleAutoRelease();
+            }
+          }, 420);
         }
       };
 
-      fb.addEventListener('pointerup', handlePointerUp);
+      fb.addEventListener('pointerup', handlePointerRelease);
       fb.addEventListener('pointercancel', handlePointerCancel);
     }
 
     /**
-     * 7. ストローク＆アルペジオ演奏処理
+     * 7. ストローク＆アルペジオ演奏処理（歯切れ制御・ブラッシング対応）
      */
     function strumCurrentChord(fromManualStrumButton = false, action = 'D') {
       if (action === '-') return;
       tryLockOrientationOnly();
       ensureAudioReady();
+
+      if (action === 'X') {
+        playPercussiveMuteSound(0.9);
+        return;
+      }
 
       const chord = (!isNoteHoldActive && currentChordKey) ? CHORDS[currentChordKey] : null;
 
@@ -1268,15 +1481,20 @@
         }
         if (playableStrings.length > 0) {
           const picked = playableStrings[arpIdx % playableStrings.length];
-          pluckStringSound(picked.s, picked.fret, 0, 1.0);
+          pluckStringSound(picked.s, picked.fret, 0, 1.0, false);
         }
         return;
       }
 
-      const isUpstroke = action === 'U';
+      const isStaccato = action === 'DS' || action === 'US';
+      const isUpstroke = action === 'U' || action === 'US';
       const stringIndices = isUpstroke ? [0, 1, 2, 3, 4, 5] : [5, 4, 3, 2, 1, 0];
-      const stepDelay = isUpstroke ? 0.022 : 0.032;
-      const strokeVelocity = isUpstroke ? 0.78 : 1.0;
+      const stepDelay = isUpstroke ? 0.013 : 0.018;
+      const strokeVelocity = isUpstroke ? 0.82 : 1.0;
+
+      if (audioCtx) {
+        dampAllActiveStrings(audioCtx.currentTime, isStaccato ? 0.015 : 0.025);
+      }
 
       let delay = 0;
       for (const s of stringIndices) {
@@ -1285,7 +1503,7 @@
         const playFret = userFret !== null ? userFret : targetFret;
 
         if (playFret >= 0) {
-          pluckStringSound(s, playFret, delay, strokeVelocity);
+          pluckStringSound(s, playFret, delay, strokeVelocity, isStaccato);
           delay += stepDelay;
         }
       }
@@ -1305,7 +1523,7 @@
       isStrumHolding = true;
       strumHoldStep = 0;
 
-      const pattern = STROKE_PATTERNS[strokePatternIdx];
+      const pattern = getCurrentStrokePattern();
       const firstAction = pattern.id === 'off' ? 'D' : pattern.steps[0];
       strumCurrentChord(true, firstAction === '-' ? 'D' : firstAction);
 
@@ -1313,7 +1531,7 @@
       strumHoldTimer = setInterval(() => {
         if (!isStrumHolding) return;
         strumHoldStep = (strumHoldStep + 1) % 16;
-        const curPattern = STROKE_PATTERNS[strokePatternIdx];
+        const curPattern = getCurrentStrokePattern();
         if (curPattern.id === 'off') {
           if (strumHoldStep % 4 === 0) {
             strumCurrentChord(false, 'D');
@@ -1336,46 +1554,65 @@
     }
 
     /**
-     * NOTEボタン押し続け中のみ FREE PLAY（単音弾き）に切り替える
+     * ジャンル切り替え＆パターン切り替えボタンUI更新
      */
-    function setNoteHoldState(active) {
-      if (isNoteHoldActive === active) return;
-      isNoteHoldActive = active;
+    function updateStrokeUI() {
+      const genre = STROKE_GENRES[strokeGenreIdx];
+      const pattern = getCurrentStrokePattern();
+      const genreBtn = document.getElementById('btn-stroke-genre');
+      const patBtn = document.getElementById('btn-stroke-pattern');
 
-      const noteBtn = document.getElementById('btn-note-hold');
-      if (isNoteHoldActive) {
-        savedChordBeforeNoteHold = currentChordKey;
-        noteBtn.classList.add('ring-2', 'ring-white', 'brightness-125');
-        document.getElementById('current-chord-name').textContent = 'FREE';
-        document.getElementById('current-chord-sub').textContent = 'SINGLE NOTE';
-      } else {
-        noteBtn.classList.remove('ring-2', 'ring-white', 'brightness-125');
-        const restoreKey = savedChordBeforeNoteHold || 'C';
-        currentChordKey = restoreKey;
-        const chord = CHORDS[restoreKey];
-        document.getElementById('current-chord-name').textContent = restoreKey;
-        document.getElementById('current-chord-sub').textContent = chord ? chord.sub : 'MAJOR';
+      if (genreBtn) {
+        genreBtn.textContent = genre.genreLabel;
+        if (genre.id === 'off') {
+          genreBtn.className = 'px-1.5 py-1 rounded-md text-[10px] font-black tracking-tight bg-stone-800 text-stone-400 border border-stone-600/60 active:scale-95 transition';
+        } else {
+          genreBtn.className = 'px-1.5 py-1 rounded-md text-[10px] font-black tracking-tight bg-amber-700 text-amber-100 border border-amber-400/50 shadow active:scale-95 transition';
+        }
       }
 
-      updateProgressionButtonsUI();
-      updateMarkersDisplay();
-      syncAutoProgressionWithPressState();
+      if (patBtn) {
+        patBtn.textContent = pattern.label;
+        if (pattern.id === 'off') {
+          patBtn.className = 'flex-1 px-2 py-1 rounded-md text-[10px] font-black tracking-tight bg-stone-800 text-stone-300 border border-stone-600/60 active:scale-95 transition truncate max-w-[6.8rem]';
+        } else {
+          patBtn.className = 'flex-1 px-2 py-1 rounded-md text-[10px] font-black tracking-tight bg-amber-500 text-stone-950 border border-amber-200 shadow active:scale-95 transition truncate max-w-[6.8rem]';
+        }
+      }
+    }
+
+    function cycleStrokeGenre() {
+      strokeGenreIdx = (strokeGenreIdx + 1) % STROKE_GENRES.length;
+      strokePatternIdx = 0;
+      updateStrokeUI();
+    }
+
+    function cycleStrokePattern() {
+      const genre = STROKE_GENRES[strokeGenreIdx];
+      if (genre.id === 'off') {
+        strokeGenreIdx = 1;
+        strokePatternIdx = 0;
+      } else {
+        strokePatternIdx = (strokePatternIdx + 1) % genre.patterns.length;
+      }
+      updateStrokeUI();
     }
 
     /**
-     * ビートパターン切り替えボタン
+     * コード進行ジャンル切り替え
      */
-    function cycleStrokePattern() {
-      strokePatternIdx = (strokePatternIdx + 1) % STROKE_PATTERNS.length;
-      const pattern = STROKE_PATTERNS[strokePatternIdx];
-      const btn = document.getElementById('btn-stroke-pattern');
-
-      btn.textContent = pattern.label;
-      if (pattern.id === 'off') {
-        btn.className = 'flex-1 px-2 py-1 rounded-md text-[10px] font-black tracking-wide bg-stone-800 text-stone-300 border border-stone-600/60 active:scale-95 transition';
-      } else {
-        btn.className = 'flex-1 px-2 py-1 rounded-md text-[10px] font-black tracking-wide bg-amber-500 text-stone-950 border border-amber-200 shadow active:scale-95 transition';
+    function updateProgGenreUI() {
+      const genre = PROGRESSION_GENRES[progGenreIdx] || PROGRESSION_GENRES[0];
+      const btn = document.getElementById('btn-prog-genre');
+      if (btn) {
+        btn.textContent = genre.genreLabel;
       }
+    }
+
+    function cycleProgGenre() {
+      progGenreIdx = (progGenreIdx + 1) % PROGRESSION_GENRES.length;
+      updateProgGenreUI();
+      renderProgressionButtonsList();
     }
 
     /**
@@ -1449,9 +1686,6 @@
       }
     }
 
-    /**
-     * 個別コードボタンの選択ハイライト＆カスタム進行順番バッジ更新
-     */
     function updateChordButtonsUI() {
       const customSeq = (activeProgression && activeProgression.id === 'custom')
         ? activeProgression.chords
@@ -1489,9 +1723,6 @@
       });
     }
 
-    /**
-     * コードボタン長押し時にカスタム進行へコードを追加
-     */
     function addChordToCustomProgression(key) {
       let baseChords = [];
       if (activeProgression && activeProgression.id === 'custom') {
@@ -1534,10 +1765,6 @@
       });
     }
 
-    /**
-     * 押弦成功状態とAUTOビート進行の同期制御：
-     * 押弦に成功した瞬間が1拍目(tick=0)のスタート、未押弦時は一時停止待機
-     */
     function syncAutoProgressionWithPressState() {
       const btn = document.getElementById('btn-auto-play');
       if (!isAutoPlaying) return;
@@ -1580,8 +1807,7 @@
         btn.className = 'px-2.5 py-1 rounded-md text-[10px] font-black tracking-wide bg-red-600 text-white border border-red-300 active:scale-95 transition';
       }
 
-      // 1拍目の頭（tick=0）を即座に発音スタート
-      const initPattern = STROKE_PATTERNS[strokePatternIdx];
+      const initPattern = getCurrentStrokePattern();
       updateBeatUI(0);
       if (initPattern.id !== 'off') {
         const firstAct = initPattern.steps[0];
@@ -1601,10 +1827,9 @@
         }
 
         autoTickCount = (autoTickCount + 1) % 16;
-        const curPattern = STROKE_PATTERNS[strokePatternIdx];
+        const curPattern = getCurrentStrokePattern();
 
         if (autoTickCount === 0 && activeProgression) {
-          // 1小節完了で次のコードへ進み、次の押弦成功まで一時停止待機
           advanceProgressionStep();
           return;
         }
@@ -1630,7 +1855,8 @@
       }
 
       if (!activeProgression) {
-        selectProgression(PROGRESSIONS[0]);
+        const currentList = getCurrentGenreProgressions();
+        selectProgression(currentList[0]);
       }
 
       isAutoPlaying = true;
@@ -1663,9 +1889,10 @@
       if (!progContainer) return;
       progContainer.innerHTML = '';
 
+      const genreProgs = getCurrentGenreProgressions();
       const listToRender = (activeProgression && activeProgression.id === 'custom')
-        ? [activeProgression, ...PROGRESSIONS]
-        : PROGRESSIONS;
+        ? [activeProgression, ...genreProgs]
+        : genreProgs;
 
       listToRender.forEach(prog => {
         const btn = document.createElement('button');
@@ -1690,6 +1917,7 @@
     }
 
     function buildControlButtons() {
+      updateProgGenreUI();
       renderProgressionButtonsList();
 
       const container = document.getElementById('chord-buttons');
@@ -1755,7 +1983,6 @@
       setupFretboardTouch();
       selectChord('C', false);
 
-      // STRUMボタン（押し続け中は選択中のビートパターンで連続ストローク）
       const strumBtn = document.getElementById('btn-strum');
       strumBtn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
@@ -1765,7 +1992,6 @@
       strumBtn.addEventListener('pointercancel', stopStrumHoldLoop);
       strumBtn.addEventListener('pointerleave', stopStrumHoldLoop);
 
-      // NOTEボタン（押し続け中のみFREE単音弾きモードに切替）
       const noteHoldBtn = document.getElementById('btn-note-hold');
       noteHoldBtn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
@@ -1787,11 +2013,14 @@
         }
       });
 
+      document.getElementById('btn-prog-genre').addEventListener('click', cycleProgGenre);
+      document.getElementById('btn-stroke-genre').addEventListener('click', cycleStrokeGenre);
       document.getElementById('btn-stroke-pattern').addEventListener('click', cycleStrokePattern);
       document.getElementById('btn-flip-neck').addEventListener('click', toggleNeckMirror);
       document.getElementById('btn-fullscreen').addEventListener('click', toggleFullscreenMode);
       document.getElementById('btn-auto-play').addEventListener('click', toggleAutoProgression);
       document.getElementById('btn-bpm').addEventListener('click', cycleBpm);
+      updateStrokeUI();
     });
   </script>
 </body>
