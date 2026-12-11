@@ -925,12 +925,34 @@
     let isAutoPlaying = false;
     let isAutoBeatRunning = false;
     let isPreviewPlaying = false;
-    let previewInterval = null;
+    let previewTimerId = null;
+    let previewNextTickAt = 0;
     let previewTickCount = 0;
     let bpm = 80;
     let autoTickCount = 0;
-    let autoPlayInterval = null;
+    let autoTimerId = null;
+    let autoNextTickAt = 0;
     let chordChangeGraceTicks = 0; // コード切替直後の指移動猶予カウント
+
+    function getSixteenthIntervalMs() {
+      return Math.max(40, (60000 / bpm) / 4);
+    }
+
+    function clearAutoClock() {
+      if (autoTimerId !== null) {
+        clearTimeout(autoTimerId);
+        autoTimerId = null;
+      }
+      autoNextTickAt = 0;
+    }
+
+    function clearPreviewClock() {
+      if (previewTimerId !== null) {
+        clearTimeout(previewTimerId);
+        previewTimerId = null;
+      }
+      previewNextTickAt = 0;
+    }
 
     function getCurrentGenreProgressions() {
       const g = PROGRESSION_GENRES[progGenreIdx] || PROGRESSION_GENRES[0];
@@ -1924,12 +1946,71 @@
     function pauseAutoBeatTimer() {
       isAutoBeatRunning = false;
       chordChangeGraceTicks = 0;
-      if (autoPlayInterval !== null) {
-        clearInterval(autoPlayInterval);
-        autoPlayInterval = null;
-      }
+      clearAutoClock();
       autoTickCount = 0;
       updateBeatUI(-1);
+    }
+
+    function executeAutoStepTick() {
+      if (!isAutoPlaying || !isAutoBeatRunning) return;
+
+      const pressedNow = isCurrentChordSuccessfullyPressed();
+      if (pressedNow) {
+        chordChangeGraceTicks = 0;
+      } else if (chordChangeGraceTicks > 0) {
+        chordChangeGraceTicks--;
+      }
+
+      const curPattern = getCurrentStrokePattern();
+      const inRelaxedReleaseWindow = chordCompletedInStep && (autoTickCount >= 8);
+
+      if (!pressedNow && !inRelaxedReleaseWindow && chordChangeGraceTicks <= 0) {
+        pauseAutoBeatTimer();
+        syncAutoProgressionWithPressState();
+        return;
+      }
+
+      // 現在のステップ（0〜15の表拍・裏打ち）を鳴らし切ってから次のステップへ進める
+      if (curPattern.id !== 'off') {
+        const act = curPattern.steps[autoTickCount];
+        if (act !== '-') {
+          if (pressedNow) {
+            strumCurrentChord(false, act, false);
+          } else if (chordChangeGraceTicks <= 0 && inRelaxedReleaseWindow) {
+            strumCurrentChord(false, act, true);
+          }
+        }
+      }
+
+      const nextTick = (autoTickCount + 1) % 16;
+
+      if (nextTick === 0 && activeProgression) {
+        autoTickCount = 0;
+        chordChangeGraceTicks = 8;
+        advanceProgressionStep(true);
+        updateBeatUI(0);
+        return;
+      }
+
+      autoTickCount = nextTick;
+      if (autoTickCount % 4 === 0) {
+        updateBeatUI(Math.floor(autoTickCount / 4));
+      }
+    }
+
+    function scheduleNextAutoTick() {
+      if (!isAutoPlaying || !isAutoBeatRunning) return;
+      const stepMs = getSixteenthIntervalMs();
+      autoNextTickAt += stepMs;
+      const delay = Math.max(0, autoNextTickAt - performance.now());
+
+      autoTimerId = setTimeout(() => {
+        if (!isAutoPlaying || !isAutoBeatRunning) return;
+        executeAutoStepTick();
+        if (isAutoPlaying && isAutoBeatRunning) {
+          scheduleNextAutoTick();
+        }
+      }, delay);
     }
 
     function startAutoBeatFromFirstBeat() {
@@ -1937,6 +2018,7 @@
       pauseAutoBeatTimer();
       isAutoBeatRunning = true;
       autoTickCount = 0;
+      autoNextTickAt = performance.now();
 
       const btn = document.getElementById('btn-auto-play');
       if (btn) {
@@ -1953,56 +2035,8 @@
         }
       }
 
-      const sixteenthMs = Math.round((60000 / bpm) / 4);
-      autoPlayInterval = setInterval(() => {
-        if (!isAutoPlaying || !isAutoBeatRunning) return;
-
-        const pressedNow = isCurrentChordSuccessfullyPressed();
-        if (pressedNow) {
-          chordChangeGraceTicks = 0;
-        } else if (chordChangeGraceTicks > 0) {
-          chordChangeGraceTicks--;
-        }
-
-        const curPattern = getCurrentStrokePattern();
-        const inRelaxedReleaseWindow = chordCompletedInStep && (autoTickCount + 1 >= 8);
-
-        if (!pressedNow && !inRelaxedReleaseWindow && chordChangeGraceTicks <= 0) {
-          pauseAutoBeatTimer();
-          syncAutoProgressionWithPressState();
-          return;
-        }
-
-        autoTickCount = (autoTickCount + 1) % 16;
-
-        if (autoTickCount === 0 && activeProgression) {
-          chordChangeGraceTicks = 8;
-          advanceProgressionStep(true);
-          updateBeatUI(0);
-          if (curPattern.id !== 'off' && isCurrentChordSuccessfullyPressed()) {
-            const firstAct = curPattern.steps[0];
-            if (firstAct !== '-') {
-              strumCurrentChord(false, firstAct, false);
-            }
-          }
-          return;
-        }
-
-        if (autoTickCount % 4 === 0) {
-          updateBeatUI(Math.floor(autoTickCount / 4));
-        }
-
-        if (curPattern.id !== 'off') {
-          const act = curPattern.steps[autoTickCount];
-          if (act !== '-') {
-            if (pressedNow) {
-              strumCurrentChord(false, act, false);
-            } else if (chordChangeGraceTicks <= 0 && inRelaxedReleaseWindow) {
-              strumCurrentChord(false, act, true);
-            }
-          }
-        }
-      }, sixteenthMs);
+      autoTickCount = 1;
+      scheduleNextAutoTick();
     }
 
     /**
@@ -2017,6 +2051,50 @@
       startPreviewProgression();
     }
 
+    function executePreviewStepTick() {
+      if (!isPreviewPlaying) return;
+      const curPat = getCurrentStrokePattern();
+
+      if (curPat.id === 'off') {
+        if (previewTickCount % 4 === 0) {
+          strumCurrentChord(false, 'D', false);
+        }
+      } else {
+        const act = curPat.steps[previewTickCount];
+        if (act !== '-') {
+          strumCurrentChord(false, act, false);
+        }
+      }
+
+      const nextTick = (previewTickCount + 1) % 16;
+      if (nextTick === 0 && activeProgression) {
+        previewTickCount = 0;
+        advanceProgressionStep(true);
+        updateBeatUI(0);
+        return;
+      }
+
+      previewTickCount = nextTick;
+      if (previewTickCount % 4 === 0) {
+        updateBeatUI(Math.floor(previewTickCount / 4));
+      }
+    }
+
+    function scheduleNextPreviewTick() {
+      if (!isPreviewPlaying) return;
+      const stepMs = getSixteenthIntervalMs();
+      previewNextTickAt += stepMs;
+      const delay = Math.max(0, previewNextTickAt - performance.now());
+
+      previewTimerId = setTimeout(() => {
+        if (!isPreviewPlaying) return;
+        executePreviewStepTick();
+        if (isPreviewPlaying) {
+          scheduleNextPreviewTick();
+        }
+      }, delay);
+    }
+
     function startPreviewProgression() {
       stopAutoProgression();
       stopPreviewProgression();
@@ -2028,6 +2106,7 @@
 
       isPreviewPlaying = true;
       previewTickCount = 0;
+      previewNextTickAt = performance.now();
 
       const btn = document.getElementById('btn-preview-play');
       if (btn) {
@@ -2043,42 +2122,13 @@
         strumCurrentChord(false, initPat.steps[0], false);
       }
 
-      const sixteenthMs = Math.round((60000 / bpm) / 4);
-      previewInterval = setInterval(() => {
-        if (!isPreviewPlaying) return;
-        previewTickCount = (previewTickCount + 1) % 16;
-        const curPat = getCurrentStrokePattern();
-
-        if (previewTickCount === 0 && activeProgression) {
-          advanceProgressionStep(true);
-          updateBeatUI(0);
-          if (curPat.id === 'off') {
-            strumCurrentChord(false, 'D', false);
-          } else if (curPat.steps[0] !== '-') {
-            strumCurrentChord(false, curPat.steps[0], false);
-          }
-          return;
-        }
-
-        if (previewTickCount % 4 === 0) {
-          updateBeatUI(Math.floor(previewTickCount / 4));
-        }
-
-        if (curPat.id !== 'off') {
-          const act = curPat.steps[previewTickCount];
-          if (act !== '-') {
-            strumCurrentChord(false, act, false);
-          }
-        }
-      }, sixteenthMs);
+      previewTickCount = 1;
+      scheduleNextPreviewTick();
     }
 
     function stopPreviewProgression() {
       isPreviewPlaying = false;
-      if (previewInterval !== null) {
-        clearInterval(previewInterval);
-        previewInterval = null;
-      }
+      clearPreviewClock();
       previewTickCount = 0;
       const btn = document.getElementById('btn-preview-play');
       if (btn) {
