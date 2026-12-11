@@ -309,15 +309,6 @@
     });
 
     /**
-     * PWA Service Worker 登録
-     */
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-
-    /**
      * 画面の向きガード＆手動全画面切替
      */
     let initialLandscapeType = null;
@@ -466,6 +457,13 @@
           wetGain.connect(guitarCompressor);
           guitarCompressor.connect(guitarMasterGain);
           guitarMasterGain.connect(audioCtx.destination);
+
+          // 初回起動時のハードウェア出力立ち上がり遅延による1音目欠け防止ウォームアップ
+          const warmBuf = audioCtx.createBuffer(1, 64, audioCtx.sampleRate);
+          const warmSrc = audioCtx.createBufferSource();
+          warmSrc.buffer = warmBuf;
+          warmSrc.connect(audioCtx.destination);
+          warmSrc.start(0);
 
           audioInitialized = true;
         } catch (e) {
@@ -657,25 +655,38 @@
     }
 
     /**
-     * 2. ローコード（0〜4フレット）定義データ
+     * 2. ローコード（0〜4フレット）定義データ（ポップス・ロック・ブルース・ジャズ対応）
      */
     const CHORDS = {
-      'C':     { sub: 'MAJOR',     frets: [0, 1, 0, 2, 3, -1], fingers: [0, 1, 0, 2, 3, 0] },
-      'G':     { sub: 'MAJOR',     frets: [3, 0, 0, 0, 2, 3],  fingers: [4, 0, 0, 0, 2, 3] },
-      'D':     { sub: 'MAJOR',     frets: [2, 3, 2, 0, -1, -1],fingers: [2, 3, 1, 0, 0, 0] },
-      'Em':    { sub: 'MINOR',     frets: [0, 0, 0, 2, 2, 0],  fingers: [0, 0, 0, 3, 2, 0] },
-      'Am':    { sub: 'MINOR',     frets: [0, 1, 2, 2, 0, -1], fingers: [0, 1, 3, 2, 0, 0] },
-      'E':     { sub: 'MAJOR',     frets: [0, 0, 1, 2, 2, 0],  fingers: [0, 0, 1, 3, 2, 0] },
-      'A':     { sub: 'MAJOR',     frets: [0, 2, 2, 2, 0, -1], fingers: [0, 3, 2, 1, 0, 0] },
-      'F':     { sub: 'BARRE 1F',  frets: [1, 1, 2, 3, 3, 1],  fingers: [1, 1, 2, 4, 3, 1], barre: { fret: 1, fromStr: 0, toStr: 5 } },
-      'Fmaj7': { sub: 'OPEN F',    frets: [0, 1, 2, 3, -1, -1],fingers: [0, 1, 2, 3, 0, 0] },
-      'Dm':    { sub: 'MINOR',     frets: [1, 3, 2, 0, -1, -1],fingers: [1, 3, 2, 0, 0, 0] },
-      'G7':    { sub: 'DOM 7TH',   frets: [1, 0, 0, 0, 2, 3],  fingers: [1, 0, 0, 0, 2, 3] },
-      'Cadd9': { sub: 'ADD 9TH',   frets: [3, 3, 0, 2, 3, -1], fingers: [4, 3, 0, 1, 2, 0] }
+      'C':      { sub: 'MAJOR',     frets: [0, 1, 0, 2, 3, -1], fingers: [0, 1, 0, 2, 3, 0] },
+      'G':      { sub: 'MAJOR',     frets: [3, 0, 0, 0, 2, 3],  fingers: [4, 0, 0, 0, 2, 3] },
+      'D':      { sub: 'MAJOR',     frets: [2, 3, 2, 0, -1, -1],fingers: [2, 3, 1, 0, 0, 0] },
+      'Em':     { sub: 'MINOR',     frets: [0, 0, 0, 2, 2, 0],  fingers: [0, 0, 0, 3, 2, 0] },
+      'Am':     { sub: 'MINOR',     frets: [0, 1, 2, 2, 0, -1], fingers: [0, 1, 3, 2, 0, 0] },
+      'E':      { sub: 'MAJOR',     frets: [0, 0, 1, 2, 2, 0],  fingers: [0, 0, 1, 3, 2, 0] },
+      'A':      { sub: 'MAJOR',     frets: [0, 2, 2, 2, 0, -1], fingers: [0, 3, 2, 1, 0, 0] },
+      'F':      { sub: 'BARRE 1F',  frets: [1, 1, 2, 3, 3, 1],  fingers: [1, 1, 2, 4, 3, 1], barre: { fret: 1, fromStr: 0, toStr: 5 } },
+      'Fmaj7':  { sub: 'MAJ 7TH',   frets: [0, 1, 2, 3, -1, -1],fingers: [0, 1, 2, 3, 0, 0] },
+      'Dm':     { sub: 'MINOR',     frets: [1, 3, 2, 0, -1, -1],fingers: [1, 3, 2, 0, 0, 0] },
+      'G7':     { sub: 'DOM 7TH',   frets: [1, 0, 0, 0, 2, 3],  fingers: [1, 0, 0, 0, 2, 3] },
+      'Cadd9':  { sub: 'ADD 9TH',   frets: [3, 3, 0, 2, 3, -1], fingers: [4, 3, 0, 1, 2, 0] },
+      // ブルース・ジャズ拡張コード（すべて1〜4フレット内で押弦可能）
+      'E7':     { sub: 'DOM 7TH',   frets: [0, 3, 1, 0, 2, 0],  fingers: [0, 4, 1, 0, 2, 0] },
+      'A7':     { sub: 'DOM 7TH',   frets: [0, 2, 0, 2, 0, -1], fingers: [0, 2, 0, 1, 0, 0] },
+      'D7':     { sub: 'DOM 7TH',   frets: [2, 1, 2, 0, -1, -1],fingers: [3, 1, 2, 0, 0, 0] },
+      'B7':     { sub: 'DOM 7TH',   frets: [2, 0, 2, 1, 2, -1], fingers: [4, 0, 3, 1, 2, 0] },
+      'C7':     { sub: 'DOM 7TH',   frets: [0, 1, 3, 2, 3, -1], fingers: [0, 1, 4, 2, 3, 0] },
+      'Cmaj7':  { sub: 'MAJ 7TH',   frets: [0, 0, 0, 2, 3, -1], fingers: [0, 0, 0, 1, 2, 0] },
+      'Amaj7':  { sub: 'MAJ 7TH',   frets: [0, 2, 1, 2, 0, -1], fingers: [0, 3, 1, 2, 0, 0] },
+      'Dmaj7':  { sub: 'MAJ 7TH',   frets: [2, 2, 2, 0, -1, -1],fingers: [3, 2, 1, 0, 0, 0] },
+      'Am7':    { sub: 'MIN 7TH',   frets: [0, 1, 0, 2, 0, -1], fingers: [0, 1, 0, 2, 0, 0] },
+      'Dm7':    { sub: 'MIN 7TH',   frets: [1, 1, 2, 0, -1, -1],fingers: [1, 1, 2, 0, 0, 0], barre: { fret: 1, fromStr: 0, toStr: 1 } },
+      'Em7':    { sub: 'MIN 7TH',   frets: [0, 3, 0, 2, 2, 0],  fingers: [0, 4, 0, 2, 1, 0] },
+      'C#dim7': { sub: 'DIM 7TH',   frets: [0, 2, 0, 2, 4, -1], fingers: [0, 2, 0, 1, 4, 0] }
     };
 
     /**
-     * ジャンル別コード進行パターン定義（全6ジャンル）
+     * ジャンル別コード進行パターン定義（全8ジャンル：定番・J-POP・海外・ロック・ブルース・ジャズ・基礎・カスタム）
      */
     const PROGRESSION_GENRES = [
       {
@@ -712,10 +723,31 @@
         id: 'rock',
         genreLabel: 'ロック',
         progressions: [
-          { id: 'rock_e',   name: 'ロック王道 (E-A-D-A)',   chords: ['E', 'A', 'D', 'A'] },
-          { id: 'blues_e',  name: 'ブルース (E-A-E-A)',     chords: ['E', 'A', 'E', 'A'] },
-          { id: 'rock_a',   name: 'ドライブA (A-D-E-A)',    chords: ['A', 'D', 'E', 'A'] },
-          { id: 'surf_c',   name: 'サーフ (C-Am-Dm-G7)',    chords: ['C', 'Am', 'Dm', 'G7'] }
+          { id: 'rock_e',    name: 'ロック王道 (E-A-D-A)',   chords: ['E', 'A', 'D', 'A'] },
+          { id: 'rock_riff', name: 'パワーリフ (E-G-A-E)',   chords: ['E', 'G', 'A', 'E'] },
+          { id: 'rock_a',    name: 'ドライブA (A-D-E-A)',    chords: ['A', 'D', 'E', 'A'] },
+          { id: 'surf_c',    name: 'サーフ (C-Am-Dm-G7)',    chords: ['C', 'Am', 'Dm', 'G7'] }
+        ]
+      },
+      {
+        id: 'blues',
+        genreLabel: 'ブルース',
+        progressions: [
+          { id: 'blues_12e7', name: '王道E7 (E7-A7-E7-B7)',    chords: ['E7', 'E7', 'E7', 'E7', 'A7', 'A7', 'E7', 'E7', 'B7', 'A7', 'E7', 'B7'] },
+          { id: 'blues_12a7', name: '王道A7 (A7-D7-A7-E7)',    chords: ['A7', 'D7', 'A7', 'A7', 'D7', 'D7', 'A7', 'A7', 'E7', 'D7', 'A7', 'E7'] },
+          { id: 'blues_12g7', name: 'シカゴG7 (G7-C7-G7-D7)',  chords: ['G7', 'C7', 'G7', 'G7', 'C7', 'C7', 'G7', 'G7', 'D7', 'C7', 'G7', 'D7'] },
+          { id: 'blues_min',  name: 'マイナーBL (Am7-Dm7-E7)', chords: ['Am7', 'Dm7', 'Am7', 'Am7', 'Dm7', 'Dm7', 'Am7', 'Am7', 'E7', 'Dm7', 'Am7', 'E7'] }
+        ]
+      },
+      {
+        id: 'jazz',
+        genreLabel: 'ジャズ',
+        progressions: [
+          { id: 'jazz_251_c',   name: 'ツーファイブC (Dm7-G7-Cmaj7-Am7)', chords: ['Dm7', 'G7', 'Cmaj7', 'Am7'] },
+          { id: 'jazz_turn_c',  name: '循環ターン (Cmaj7-A7-Dm7-G7)',     chords: ['Cmaj7', 'A7', 'Dm7', 'G7'] },
+          { id: 'jazz_dim_c',   name: 'パッシング (Cmaj7-C#dim7-Dm7-G7)', chords: ['Cmaj7', 'C#dim7', 'Dm7', 'G7'] },
+          { id: 'jazz_251_a',   name: 'Aメジャー (Em7-A7-Dmaj7)',          chords: ['Em7', 'A7', 'Dmaj7', 'Dmaj7'] },
+          { id: 'jazz_autumn',  name: '枯葉風 (Am7-D7-G-Cmaj7)',          chords: ['Am7', 'D7', 'G', 'Cmaj7'] }
         ]
       },
       {
@@ -779,6 +811,37 @@
         ]
       },
       {
+        id: 'blues_jazz',
+        genreLabel: 'ブルース・ジャズ',
+        patterns: [
+          {
+            id: 'blues_shuffle_128',
+            label: 'ブルースシャッフル',
+            steps: ['D', '-', '-', 'U', 'D', '-', '-', 'U', 'D', '-', '-', 'U', 'D', '-', '-', 'U']
+          },
+          {
+            id: 'blues_slow_68',
+            label: 'スローブルース',
+            steps: ['ARP0', '-', 'ARP1', '-', 'ARP2', 'ARP3', 'D', '-', '-', '-', 'ARP1', '-', 'ARP2', '-', 'U', '-']
+          },
+          {
+            id: 'jazz_four_comp',
+            label: 'ジャズ4ビート刻み',
+            steps: ['DS', '-', '-', '-', 'DS', '-', '-', '-', 'DS', '-', '-', '-', 'DS', '-', '-', 'US']
+          },
+          {
+            id: 'jazz_charleston',
+            label: 'チャールストンcomp',
+            steps: ['D', '-', '-', '-', '-', '-', 'DS', '-', '-', '-', '-', '-', '-', '-', '-', '-']
+          },
+          {
+            id: 'jazz_bossa_comp',
+            label: 'ジャズボサノバ',
+            steps: ['ARP0', '-', 'DS', '-', '-', 'DS', 'ARP0', '-', '-', 'DS', 'DS', '-', 'ARP0', '-', 'DS', '-']
+          }
+        ]
+      },
+      {
         id: 'arpeggio',
         genreLabel: 'アルペジオ',
         patterns: [
@@ -837,17 +900,17 @@
           {
             id: 'funk_16th',
             label: 'ファンクカッティング',
-            steps: ['DS', '-', 'X', 'US', 'X', '-', 'DS', 'US', '-', 'US', 'DS', '-', 'X', 'US', 'DS', 'US']
+            steps: ['DS', '-', 'DS', 'US', 'X', '-', 'DS', 'US', '-', 'US', 'DS', '-', 'X', '-', 'DS', 'US']
           },
           {
             id: 'rock_8th_drive',
             label: 'ロック8分刻み',
-            steps: ['D', '-', 'DS', '-', 'D', '-', 'DS', 'U', 'D', '-', 'DS', '-', 'D', '-', 'D', 'U']
+            steps: ['D', '-', 'D', '-', 'D', '-', 'D', '-', 'D', '-', 'D', '-', 'D', '-', 'D', 'U']
           },
           {
             id: 'country_gallop',
             label: 'ギャロッピング',
-            steps: ['D', '-', 'DS', 'US', 'D', '-', 'DS', 'US', 'D', '-', 'DS', 'US', 'D', '-', 'D', 'U']
+            steps: ['ARP0', '-', 'D', 'U', 'ARP0', '-', 'D', 'U', 'ARP0', '-', 'D', 'U', 'ARP0', '-', 'D', 'U']
           }
         ]
       }
@@ -1925,10 +1988,7 @@
     /**
      * AUTO自動進行の押弦成功同期制御：
      * - 押弦に成功した瞬間が1拍目（ダウンストローク）のスタート
-     * - 1小節の3拍目以降（autoTickCount >= 8）で次のコード準備のために指を離した場合は、
-     *   余裕を持って指を離せるようにビートを止めず、指を浮かせた開放弦ストローク音で1ストローク分を弾き切る
-     * - 次のコードへ切り替わった直後の指移動猶予中（chordChangeGraceTicks > 0）は、
-     *   次のコードを実際に押弦するまで余計なストロークを鳴らさず無音で拍カウントだけ進める
+     * - 3拍目裏（autoTickCount >= 10）で指を離した場合、前のコードを残さず即座に次のコード表示へ切り替えて待機
      */
     function syncAutoProgressionWithPressState() {
       const btn = document.getElementById('btn-auto-play');
@@ -1937,11 +1997,19 @@
       const pressedOk = isCurrentChordSuccessfullyPressed();
 
       if (pressedOk) {
+        const wasWaitingNextChord = chordChangeGraceTicks > 0;
         chordChangeGraceTicks = 0;
-        if (!isAutoBeatRunning) {
+        if (!isAutoBeatRunning || wasWaitingNextChord) {
           startAutoBeatFromFirstBeat();
         }
       } else {
+        if (isAutoBeatRunning && chordCompletedInStep && autoTickCount >= 10 && activeProgression && chordChangeGraceTicks <= 0) {
+          autoTickCount = 0;
+          chordChangeGraceTicks = 12;
+          advanceProgressionStep(true);
+          updateBeatUI(0);
+          return;
+        }
         if (isAutoBeatRunning && ((chordCompletedInStep && autoTickCount >= 8) || chordChangeGraceTicks > 0)) {
           return;
         }
@@ -1998,7 +2066,7 @@
 
       if (nextTick === 0 && activeProgression) {
         autoTickCount = 0;
-        chordChangeGraceTicks = 8;
+        chordChangeGraceTicks = 12;
         advanceProgressionStep(true);
         updateBeatUI(0);
         return;
@@ -2043,7 +2111,19 @@
       if (initPattern.id !== 'off') {
         const firstAct = initPattern.steps[0];
         if (firstAct !== '-') {
-          strumCurrentChord(false, firstAct, false);
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().then(() => {
+              strumCurrentChord(false, firstAct, false);
+            }).catch(() => {
+              strumCurrentChord(false, firstAct, false);
+            });
+          } else {
+            setTimeout(() => {
+              if (isAutoPlaying && isAutoBeatRunning) {
+                strumCurrentChord(false, firstAct, false);
+              }
+            }, 12);
+          }
         }
       }
 
@@ -2113,7 +2193,11 @@
 
       if (!activeProgression) {
         const genreProgs = getCurrentGenreProgressions();
-        selectProgression(genreProgs[0]);
+        if (genreProgs && genreProgs.length > 0) {
+          selectProgression(genreProgs[0]);
+        } else {
+          selectProgression(PROGRESSION_GENRES[0].progressions[0]);
+        }
       }
 
       isPreviewPlaying = true;
@@ -2162,7 +2246,11 @@
       stopPreviewProgression();
       if (!activeProgression) {
         const genreProgs = getCurrentGenreProgressions();
-        selectProgression(genreProgs[0]);
+        if (genreProgs && genreProgs.length > 0) {
+          selectProgression(genreProgs[0]);
+        } else {
+          selectProgression(PROGRESSION_GENRES[0].progressions[0]);
+        }
       }
 
       isAutoPlaying = true;
