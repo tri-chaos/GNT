@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Guitar Neck Practice</title>
+  <title>Guitar Neck Practice - Xiaomi 17T</title>
   <link rel="manifest" href="manifest.json">
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&display=swap" rel="stylesheet">
@@ -535,7 +535,7 @@
         bp.connect(guitarBodyFilter);
         src.start(startT);
 
-        delay += 0.006;
+        delay += 0.003;
       }
     }
 
@@ -675,7 +675,7 @@
     };
 
     /**
-     * ジャンル別コード進行パターン定義（全5ジャンル）
+     * ジャンル別コード進行パターン定義（全6ジャンル）
      */
     const PROGRESSION_GENRES = [
       {
@@ -837,17 +837,17 @@
           {
             id: 'funk_16th',
             label: 'ファンクカッティング',
-            steps: ['DS', 'X', 'US', 'X', 'D', 'X', 'DS', 'US', 'X', 'US', 'DS', 'X', 'D', 'X', 'DS', 'US']
+            steps: ['DS', '-', 'X', 'US', 'X', '-', 'DS', 'US', '-', 'US', 'DS', '-', 'X', 'US', 'DS', 'US']
           },
           {
             id: 'rock_8th_drive',
             label: 'ロック8分刻み',
-            steps: ['D', '-', 'D', '-', 'D', '-', 'D', '-', 'D', '-', 'D', '-', 'D', '-', 'D', 'U']
+            steps: ['D', '-', 'DS', '-', 'D', '-', 'DS', 'U', 'D', '-', 'DS', '-', 'D', '-', 'D', 'U']
           },
           {
             id: 'country_gallop',
             label: 'ギャロッピング',
-            steps: ['D', '-', 'D', 'U', 'D', '-', 'D', 'U', 'D', '-', 'D', 'U', 'D', '-', 'D', 'U']
+            steps: ['D', '-', 'DS', 'US', 'D', '-', 'DS', 'US', 'D', '-', 'DS', 'US', 'D', '-', 'D', 'U']
           }
         ]
       }
@@ -903,6 +903,7 @@
     let strokePatternIdx = 0; // 初期パターン：8ビート(王道)
     let isStrumHolding = false;
     let strumHoldTimer = null;
+    let strumHoldNextTickAt = 0;
     let strumHoldStep = 0;
 
     function getCurrentStrokePattern() {
@@ -1420,7 +1421,7 @@
             let delay = 0;
             pos.strings.forEach((sIdx) => {
               pluckStringSound(sIdx, pos.fret, delay, 1.0, false);
-              delay += 0.025;
+              delay += 0.018;
             });
           }
           updateMarkersDisplay();
@@ -1528,7 +1529,7 @@
     }
 
     /**
-     * 7. ストローク＆アルペジオ演奏処理
+     * 7. ストローク＆アルペジオ演奏処理（高速・シャープなストロークスイープ）
      */
     function strumCurrentChord(fromManualStrumButton = false, actionType = 'D', isFloatingRelease = false) {
       ensureAudioReady();
@@ -1569,8 +1570,8 @@
       }
 
       let delay = 0;
-      const stepDelay = isUp ? 0.014 : 0.020;
-      const baseVelocity = isUp ? 0.78 : 1.0;
+      const stepDelay = isUp ? 0.006 : 0.009;
+      const baseVelocity = isUp ? 0.80 : 1.0;
 
       for (const s of stringOrder) {
         const userFret = userPressedFrets[s];
@@ -1595,6 +1596,24 @@
     /**
      * STRUMボタン押し続け（ホールド）で選択中のストローク／アルペジオパターンを連続演奏
      */
+    function scheduleNextStrumHoldTick() {
+      if (!isStrumHolding) return;
+      const stepMs = getSixteenthIntervalMs();
+      strumHoldNextTickAt += stepMs;
+      const delay = Math.max(0, strumHoldNextTickAt - performance.now());
+
+      strumHoldTimer = setTimeout(() => {
+        if (!isStrumHolding) return;
+        strumHoldStep = (strumHoldStep + 1) % 16;
+        const curPat = getCurrentStrokePattern();
+        const act = curPat.steps[strumHoldStep];
+        if (act !== '-') {
+          strumCurrentChord(false, act, false);
+        }
+        scheduleNextStrumHoldTick();
+      }, delay);
+    }
+
     function startStrumHold() {
       ensureAudioReady();
       stopStrumHold();
@@ -1602,6 +1621,7 @@
       const pattern = getCurrentStrokePattern();
       isStrumHolding = true;
       strumHoldStep = 0;
+      strumHoldNextTickAt = performance.now();
 
       if (pattern.id === 'off') {
         strumCurrentChord(true, 'D', false);
@@ -1613,24 +1633,16 @@
         strumCurrentChord(false, firstAct, false);
       }
 
-      const sixteenthMs = Math.round((60000 / bpm) / 4);
-      strumHoldTimer = setInterval(() => {
-        if (!isStrumHolding) return;
-        strumHoldStep = (strumHoldStep + 1) % 16;
-        const curPat = getCurrentStrokePattern();
-        const act = curPat.steps[strumHoldStep];
-        if (act !== '-') {
-          strumCurrentChord(false, act, false);
-        }
-      }, sixteenthMs);
+      scheduleNextStrumHoldTick();
     }
 
     function stopStrumHold() {
       isStrumHolding = false;
       if (strumHoldTimer !== null) {
-        clearInterval(strumHoldTimer);
+        clearTimeout(strumHoldTimer);
         strumHoldTimer = null;
       }
+      strumHoldNextTickAt = 0;
     }
 
     /**
