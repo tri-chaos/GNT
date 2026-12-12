@@ -1,8 +1,8 @@
 const CACHE_NAME = 'guitar-neck-trainer-v11';
 const ASSETS_TO_CACHE = [
-  ',/',
-  ',/index.html',
-  ',/manifest.json'
+  './',
+  './index.html',
+  './manifest.json'
 ];
 
 // インストール時に基本ファイルをキャッシュ
