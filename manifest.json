@@ -2,7 +2,6 @@
 "name": "Guitar Neck Practice",
 "short_name": "GuitarNeck",
 "description": "実物ギター構造の横画面コード演奏練習アプリ",
-"id": "./?v=2",
 "start_url": "./index.html",
 "scope": "./",
 "display": "fullscreen",
