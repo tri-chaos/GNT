@@ -7,7 +7,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Guitar Neck Practice - Xiaomi 17T</title>
+  <title>Guitar Neck Practice</title>
+  <link rel="manifest" href="manifest.json">
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
@@ -310,6 +311,15 @@
     document.addEventListener('gesturestart', (e) => {
       e.preventDefault();
     });
+
+    /**
+     * PWA Service Worker 登録
+     */
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
 
     /**
      * 画面の向きガード＆手動全画面切替
