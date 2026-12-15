@@ -178,7 +178,7 @@
   <div id="app-root" class="flex flex-col justify-between bg-[#120d0a] select-none overflow-hidden">
 
     <!-- 上部：コントロール＆コード選択パネル -->
-    <header id="control-header" class="w-full shrink-0 bg-gradient-to-b from-[#090605] to-[#1a110b] px-2.5 py-2 flex flex-row items-center justify-between gap-2.5 border-b-2 border-[#3b2618] shadow-xl pl-[max(0.6rem,env(safe-area-inset-left))] pr-[max(0.6rem,env(safe-area-inset-right))] pt-[max(0.45rem,env(safe-area-inset-top))]">
+    <header id="control-header" class="w-full shrink-0 bg-gradient-to-b from-[#090605] to-[#1a110b] px-2.5 py-2 flex flex-row items-center justify-end gap-2.5 border-b-2 border-[#3b2618] shadow-xl pl-[max(0.6rem,env(safe-area-inset-left))] pr-[max(0.6rem,env(safe-area-inset-right))] pt-[max(0.45rem,env(safe-area-inset-top))]">
       
       <!-- 左側：コンパクト STRUM / NOTE スライド切替ボタン -->
       <div id="strum-control-group" class="flex flex-row items-center shrink-0">
@@ -196,7 +196,7 @@
       </div>
 
       <!-- 中央ワイド領域：左にFAV＋Presets縦並び、右に2段の横スクロール選択 -->
-      <div class="flex-1 flex items-stretch gap-2 overflow-hidden min-w-0 h-[4.4rem]">
+      <div class="flex-1 flex items-stretch gap-2 overflow-hidden min-w-0 h-[3.4rem]">
         <div class="flex flex-col justify-between gap-1 shrink-0 w-12 h-full">
           <button id="btn-favorite-combo" type="button" title="タップでお気に入り一覧 / スライドでお気に入り切替（PLAY長押しで現在の進行・ストローク・BPMを追加）" class="flex-1 w-full rounded-md bg-gradient-to-b from-red-900/90 to-red-950/95 text-amber-100 border border-red-400/50 shadow active:scale-95 transition flex items-center justify-center gap-0.5 leading-none px-1">
             <span class="text-[9px] font-black tracking-tighter">FAV</span>
@@ -243,7 +243,7 @@
       </div>
 
       <!-- 右側コントロール群：BPM縦スライドスイッチ（左） ＋ PLAY/AUTO縦並び（中） ＋ R/L・全画面縦並び（右） -->
-      <div id="right-control-group" class="flex flex-row items-stretch gap-2 shrink-0 h-[4.4rem]">
+      <div id="right-control-group" class="flex flex-row items-stretch gap-2 shrink-0 h-[3.4rem]">
         <div id="bpm-slide-switch" title="上下にスライド（またはタップ）してBPM 40〜160を変更" class="w-[3.5rem] h-full shrink-0 rounded-lg bg-stone-900/95 border border-amber-500/60 shadow-inner flex items-center justify-between px-2 py-1 cursor-ns-resize">
           <div class="flex flex-col leading-none">
             <span class="text-[7px] font-black text-amber-400/85 tracking-wider">BPM</span>
