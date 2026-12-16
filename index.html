@@ -28,7 +28,7 @@
       overflow: hidden;
       overscroll-behavior: none;
       touch-action: none;
-      background-color: #121214;
+      background-color: #0d0907;
       font-family: 'Inter', sans-serif;
       color: #f8fafc;
     }
@@ -203,7 +203,7 @@
             <span class="text-[10px] text-amber-300">★</span>
           </button>
           <button id="btn-presets-toggle" type="button" title="タップで[ストローク/コード進行]と[カスタム進行/コード]を切替" class="flex-1 w-full rounded-md bg-gradient-to-b from-amber-800/95 to-amber-950/95 text-amber-100 border border-amber-400/55 shadow active:scale-95 transition flex items-center justify-center leading-none px-1">
-            <span id="presets-btn-label" class="text-[9.5px] font-black tracking-tighter">Presets</span>
+            <span id="presets-btn-label" class="text-[10.5px] font-black tracking-tighter">Presets</span>
           </button>
         </div>
 
@@ -4432,7 +4432,7 @@
       const btn = document.getElementById('btn-preview-play');
       if (btn) {
         btn.textContent = 'PLAY';
-        btn.className = 'flex-1 px-1.5 rounded-md text-[10px] font-black tracking-tight bg-indigo-900/95 text-indigo-200 border border-indigo-400/50 active:scale-95 transition flex items-center justify-center';
+        btn.className = 'flex-1 px-1.5 rounded-md text-[10px] font-black tracking-tight bg-gradient-to-b from-indigo-900/90 to-indigo-950/95 text-indigo-200 border border-indigo-400/50 active:scale-95 transition flex items-center justify-center';
       }
       updateOpenChordDisplay();
       if (!isAutoBeatRunning) {
