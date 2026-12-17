@@ -3393,6 +3393,8 @@
     function createOpenNutCellInnerHTML() {
       const rotateClass = isNeckMirrored ? 'rotate-90' : '-rotate-90';
       const outerFlipClass = isNeckUpsideDown ? 'upright-counter-y' : '';
+      const curTopPct = isNeckUpsideDown ? '75%' : '25%';
+      const nextTopPct = isNeckUpsideDown ? '25%' : '75%';
       return `
         <div id="open-chord-single" class="${outerFlipClass} flex flex-col items-center justify-center pointer-events-none">
           <div class="${rotateClass} scale-x-125 flex flex-col items-center justify-center pointer-events-none">
@@ -3401,13 +3403,13 @@
           </div>
         </div>
         <div id="open-chord-auto-pair" class="${outerFlipClass} hidden absolute inset-0 pointer-events-none">
-          <div class="absolute left-0 right-0 flex items-center justify-center" style="top: 25%; transform: translateY(-50%);">
+          <div class="absolute left-0 right-0 flex items-center justify-center" style="top: $; transform: translateY(-50%);">
             <span id="open-chord-auto-cur" class="${rotateClass} scale-x-115 text-2xl sm:text-3xl font-black text-amber-400 leading-none tracking-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">C</span>
           </div>
           <div class="absolute left-0 right-0 flex items-center justify-center" style="top: 50%; transform: translateY(-50%);">
             <span class="${rotateClass} scale-x-115 text-2xl sm:text-3xl font-black text-amber-400 leading-none tracking-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">-</span>
           </div>
-          <div class="absolute left-0 right-0 flex items-center justify-center" style="top: 75%; transform: translateY(-50%);">
+          <div class="absolute left-0 right-0 flex items-center justify-center" style="top: $; transform: translateY(-50%);">
             <span id="open-chord-auto-next" class="${rotateClass} scale-x-115 text-2xl sm:text-3xl font-black text-amber-400 leading-none tracking-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">G</span>
           </div>
         </div>
