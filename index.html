@@ -358,12 +358,12 @@
 
         <!-- スクロール領域（非最大化・縦回転時もドラッグ/タッチでスムーズに縦スクロール） -->
         <div id="set-modal-scroll-body" class="modal-scroll-body flex-1 min-h-0 p-3 flex flex-col gap-2.5">
-          <!-- R/L 指板向き切り替え ＆ 上から見下ろすガイド切り替え枠 -->
+          <!-- R/L 指板向き切り替え ＆ Player/Creator 視点切り替え枠 -->
           <div class="grid grid-cols-2 gap-2 shrink-0">
             <div class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-stone-900/95 border border-amber-700/40 min-w-0">
               <div class="flex flex-col min-w-0">
-                <span class="text-[10px] font-black text-amber-100 truncate">ネックの左右向き（R / L）</span>
-                <span id="set-rl-desc" class="text-[9px] text-amber-300/75 truncate">現在: 右利き用（R）</span>
+                <span class="text-[10px] font-black text-amber-100 truncate">Righty / Lefty 切り替え</span>
+                <span id="set-rl-desc" class="text-[9px] text-amber-300/75 truncate">現在: Righty</span>
               </div>
               <button id="btn-modal-flip-neck" type="button" class="shrink-0 px-2 py-0.5 rounded bg-sky-500 text-stone-950 font-black text-[9.5px] border border-sky-200 shadow active:scale-95 transition">
                 R ⇔ L 切替
@@ -372,11 +372,11 @@
 
             <div class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-stone-900/95 border border-amber-700/40 min-w-0">
               <div class="flex flex-col min-w-0">
-                <span class="text-[10px] font-black text-amber-100 truncate">上から見下ろす指板ガイド</span>
-                <span id="set-guide-desc" class="text-[9px] text-amber-300/75 truncate">現在: 演奏指板（ヘッド右）</span>
+                <span class="text-[10px] font-black text-amber-100 truncate">Player / Creator 切り替え</span>
+                <span id="set-guide-desc" class="text-[9px] text-amber-300/75 truncate">現在: Player（ヘッド右）</span>
               </div>
               <button id="btn-modal-toggle-guide" type="button" class="shrink-0 px-2 py-0.5 rounded bg-sky-500 text-stone-950 font-black text-[9.5px] border border-sky-200 shadow active:scale-95 transition">
-                ガイド
+                UP ⇔ DOWN
               </button>
             </div>
           </div>
@@ -667,7 +667,7 @@
       const rlDesc = document.getElementById('set-rl-desc');
       if (rlDesc) {
         const displayIsRightHanded = isOverheadGuideMode ? savedNeckMirroredBeforeGuide : isNeckMirrored;
-        rlDesc.textContent = displayIsRightHanded ? '現在: 右利き用（R）' : '現在: 左利き用（L）';
+        rlDesc.textContent = displayIsRightHanded ? '現在: Righty' : '現在: Lefty';
       }
 
       const guideDesc = document.getElementById('set-guide-desc');
@@ -675,11 +675,11 @@
       if (guideDesc) {
         const headSideLabel = isNeckMirrored ? 'ヘッド右' : 'ヘッド左';
         guideDesc.textContent = isOverheadGuideMode
-          ? `現在: 上から見下ろすガイド（${headSideLabel}）`
-          : `現在: 演奏指板（${headSideLabel}）`;
+          ? `現在: Creator（${headSideLabel}）`
+          : `現在: Player（${headSideLabel}）`;
       }
       if (guideBtn) {
-        guideBtn.textContent = isOverheadGuideMode ? '演奏戻す' : 'ガイド';
+        guideBtn.textContent = isOverheadGuideMode ? 'Creator' : 'Player';
       }
 
       document.querySelectorAll('.bt-preset-btn').forEach(b => {
