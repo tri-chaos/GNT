@@ -358,7 +358,7 @@
 
         <!-- スクロール領域（非最大化・縦回転時もドラッグ/タッチでスムーズに縦スクロール） -->
         <div id="set-modal-scroll-body" class="modal-scroll-body flex-1 min-h-0 p-3 flex flex-col gap-2.5">
-          <!-- R/L 指板向き切り替え ＆ Player/Creator 視点切り替え枠 -->
+          <!-- Righty / Lefty 切り替え ＆ Player/Creator 視点切り替え枠 -->
           <div class="grid grid-cols-2 gap-2 shrink-0">
             <div class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg bg-stone-900/95 border border-amber-700/40 min-w-0">
               <div class="flex flex-col min-w-0">
@@ -1993,7 +1993,7 @@
     const AUTO_RELEASE_DELAY_MS = 350;
 
     // 初期状態：右利き用でヘッドが右向き（isNeckMirrored = true, isOverheadGuideMode = false）
-    // 上から見下ろすガイドモード時はヘッドが左向きになる（isNeckMirrored = false）
+    // 上から見下ろすクリエイターモード時はヘッドが左向きになる（isNeckMirrored = false）
     let isNeckMirrored = true;
     let isOverheadGuideMode = false;
     let savedNeckMirroredBeforeGuide = true;
@@ -3723,7 +3723,7 @@
     }
 
     /**
-     * 左右反転（R / L 切替）＆上から見下ろすガイド切替（右利き:ヘッド左 / 左利き:ヘッド右）
+     * Righty / Lefty切替 ＆ Player / Creator切替（右利き:ヘッド左 / 左利き:ヘッド右）
      */
     function applyNeckOrientationLayout() {
       const header = document.getElementById('control-header');
