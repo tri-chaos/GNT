@@ -4085,7 +4085,7 @@
         const favComboRow = document.createElement('div'); favComboRow.id = 'fav-combo-list-row'; favComboRow.className = 'scroll-x-area flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar';
         enableHorizontalSlideIsolation(favComboRow, 'fav-combo');
         const filteredCombos = getFilteredFavoriteCombos();
-        if (filteredCombos.length === 0) { const emptyFav = document.createElement('span'); emptyFav.className = 'text-[10px] font-bold text-amber-200/65 px-1 whitespace-nowrap'; emptyFav.textContent = 'このグループにFAVなし（長押しで登録 / FAV長押しで管理）'; favComboRow.appendChild(emptyFav); }
+        if (filteredCombos.length === 0) { const emptyFav = document.createElement('span'); emptyFav.className = 'text-[10px] font-bold text-amber-200/65 px-1 whitespace-nowrap'; emptyFav.textContent = 'FAVボタンを下にスライドして追加'; favComboRow.appendChild(emptyFav); }
         else appendFavoriteComboItems(favComboRow, filteredCombos);
         customRowTop.appendChild(favComboRow);
         const favCustomRow = document.createElement('div'); favCustomRow.id = 'fav-custom-prog-row'; favCustomRow.className = 'scroll-x-area flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar';
