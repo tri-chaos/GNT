@@ -879,6 +879,55 @@
       }
 
       if (isPortraitRotated) {
+    function closeAllStrokeGenDropdowns() {
+      activeStrokeGenDropdownId = null;
+      strokeGenDropdownRegistry.forEach((entry) => {
+        if (entry.menu) {
+          entry.menu.classList.add('hidden');
+          entry.menu.style.maxHeight = '';
+          entry.menu.style.transform = '';
+          entry.menu.style.transformOrigin = '';
+        }
+        if (entry.wrap) entry.wrap.classList.remove('is-open');
+        if (entry.trigger) entry.trigger.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    function positionStrokeGenDropdownMenu(entry) {
+      if (!entry || !entry.trigger || !entry.menu) return;
+      const tRect = entry.trigger.getBoundingClientRect();
+      const rootEl = document.getElementById('app-root');
+      const rRect = rootEl ? rootEl.getBoundingClientRect() : { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
+      const menu = entry.menu;
+      const margin = 8;
+      const isPortraitRotated = window.innerHeight > window.innerWidth && !isCounterFlipped;
+
+      const minW = Math.max(176, Math.min(288, Math.round(isPortraitRotated ? tRect.height : tRect.width)));
+      menu.style.minWidth = `${minW}px`;
+      menu.style.maxHeight = '248px';
+      menu.style.transformOrigin = isCounterFlipped ? 'bottom right' : 'top left';
+      menu.style.transform = isCounterFlipped ? 'rotate(180deg)' : (isPortraitRotated ? 'rotate(90deg)' : 'none');
+
+      const naturalMenuH = Math.min(248, menu.scrollHeight || 220);
+
+      if (isCounterFlipped) {
+        const spaceAboveRoot = tRect.top - rRect.top - margin;
+        const spaceBelowRoot = rRect.bottom - tRect.bottom - margin;
+        const openUpVisual = spaceAboveRoot < Math.min(naturalMenuH, 160) && spaceBelowRoot > spaceAboveRoot;
+        const availH = Math.max(96, Math.min(248, openUpVisual ? spaceAboveRoot - 4 : spaceBelowRoot - 4));
+        menu.style.maxHeight = `${availH}px`;
+        const bottom = openUpVisual
+          ? Math.max(margin, Math.round(rRect.bottom - tRect.top + 4))
+          : Math.min(window.innerHeight - margin - availH, Math.round(rRect.bottom - tRect.bottom + 4));
+        const right = Math.max(margin, Math.min(window.innerWidth - minW - margin, Math.round(rRect.right - tRect.right)));
+        menu.style.top = 'auto';
+        menu.style.left = 'auto';
+        menu.style.bottom = `${bottom}px`;
+        menu.style.right = `${right}px`;
+        return;
+      }
+
+      if (isPortraitRotated) {
         const spaceBelowVisual = tRect.left - rRect.left - margin;
         const spaceAboveVisual = rRect.right - tRect.right - margin;
         const openAboveVisual = spaceBelowVisual < Math.min(naturalMenuH, 160) && spaceAboveVisual > spaceBelowVisual;
@@ -896,7 +945,6 @@
         return;
       }
 
-      // 通常横画面（最大化時含む）
       menu.style.bottom = 'auto';
       menu.style.right = 'auto';
       const spaceBelow = window.innerHeight - tRect.bottom - margin - 4;
@@ -986,10 +1034,12 @@
 
       trigger.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
       });
       trigger.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
         const wasOpen = activeStrokeGenDropdownId === selectId && !menu.classList.contains('hidden');
         closeAllStrokeGenDropdowns();
         if (wasOpen) return;
