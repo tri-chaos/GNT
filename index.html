@@ -946,6 +946,37 @@
       }
     }
 
+        function applyStrokeGenDropdownSelection(entry, optValue, fireChange = true) {
+      if (!entry || !entry.selectEl) return;
+      const selectEl = entry.selectEl;
+      const optionsArr = Array.from(selectEl.options);
+      const targetOpt =
+        optionsArr.find((opt) => String(opt.value) === String(optValue)) ||
+        optionsArr[0] ||
+        null;
+      if (!targetOpt) return;
+
+      const optIdx = optionsArr.indexOf(targetOpt);
+      if (optIdx >= 0) selectEl.selectedIndex = optIdx;
+      selectEl.value = targetOpt.value;
+
+      const labelSpan = entry.trigger ? entry.trigger.querySelector('.sg-dd-label') : null;
+      if (labelSpan) labelSpan.textContent = targetOpt.textContent;
+
+      if (entry.menu) {
+        entry.menu.querySelectorAll('.sg-dd-option').forEach((item) => {
+          const isSel = String(item.dataset.value) === String(targetOpt.value);
+          item.setAttribute('aria-selected', isSel ? 'true' : 'false');
+          const checkSpan = item.querySelector('.sg-dd-check');
+          if (checkSpan) checkSpan.textContent = isSel ? '✓' : '';
+        });
+      }
+
+      if (fireChange) {
+        selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+
     function syncStrokeGenDropdown(selectEl) {
       if (!selectEl) return;
       const entry = strokeGenDropdownRegistry.get(selectEl.id);
