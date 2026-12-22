@@ -849,6 +849,18 @@
       });
     }
 
+        function closeAllStrokeGenDropdowns() {
+      activeStrokeGenDropdownId = null;
+      strokeGenDropdownRegistry.forEach((entry) => {
+        if (entry.menu) {
+          entry.menu.classList.add('hidden');
+          entry.menu.style.maxHeight = '';
+        }
+        if (entry.wrap) entry.wrap.classList.remove('is-open');
+        if (entry.trigger) entry.trigger.setAttribute('aria-expanded', 'false');
+      });
+    }
+
     function positionStrokeGenDropdownMenu(entry) {
       if (!entry || !entry.trigger || !entry.menu) return;
       const tRect = entry.trigger.getBoundingClientRect();
@@ -860,18 +872,21 @@
 
       const minW = Math.max(176, Math.min(288, Math.round(isPortraitRotated ? tRect.height : tRect.width)));
       menu.style.minWidth = `${minW}px`;
+      menu.style.maxHeight = '248px';
       menu.style.transformOrigin = isCounterFlipped ? 'bottom right' : 'top left';
       menu.style.transform = isCounterFlipped ? 'rotate(180deg)' : (isPortraitRotated ? 'rotate(90deg)' : 'none');
 
-      const menuH = Math.min(248, menu.scrollHeight || 220);
+      const naturalMenuH = Math.min(248, menu.scrollHeight || 220);
 
       if (isCounterFlipped) {
         const spaceAboveRoot = tRect.top - rRect.top - margin;
         const spaceBelowRoot = rRect.bottom - tRect.bottom - margin;
-        const openUpVisual = spaceAboveRoot < Math.min(menuH, 140) && spaceBelowRoot > spaceAboveRoot;
+        const openUpVisual = spaceAboveRoot < Math.min(naturalMenuH, 160) && spaceBelowRoot > spaceAboveRoot;
+        const availH = Math.max(96, Math.min(248, openUpVisual ? spaceAboveRoot - 4 : spaceBelowRoot - 4));
+        menu.style.maxHeight = `${availH}px`;
         const bottom = openUpVisual
           ? Math.max(margin, Math.round(rRect.bottom - tRect.top + 4))
-          : Math.min(window.innerHeight - margin - 64, Math.round(rRect.bottom - tRect.bottom + 4));
+          : Math.min(window.innerHeight - margin - availH, Math.round(rRect.bottom - tRect.bottom + 4));
         const right = Math.max(margin, Math.min(window.innerWidth - minW - margin, Math.round(rRect.right - tRect.right)));
         menu.style.top = 'auto';
         menu.style.left = 'auto';
@@ -883,10 +898,13 @@
       if (isPortraitRotated) {
         const spaceBelowVisual = tRect.left - rRect.left - margin;
         const spaceAboveVisual = rRect.right - tRect.right - margin;
-        const openAboveVisual = spaceBelowVisual < Math.min(menuH, 140) && spaceAboveVisual > spaceBelowVisual;
+        const openAboveVisual = spaceBelowVisual < Math.min(naturalMenuH, 160) && spaceAboveVisual > spaceBelowVisual;
+        const availH = Math.max(96, Math.min(248, openAboveVisual ? spaceAboveVisual - 4 : spaceBelowVisual - 4));
+        menu.style.maxHeight = `${availH}px`;
+        const menuH = Math.min(naturalMenuH, availH);
         const top = Math.max(margin, Math.min(window.innerHeight - minW - margin, Math.round(tRect.top)));
         const left = openAboveVisual
-          ? Math.min(window.innerWidth - margin, Math.round(tRect.right + Math.min(menuH, spaceAboveVisual) + 4))
+          ? Math.min(window.innerWidth - margin, Math.round(tRect.right + menuH + 4))
           : Math.max(margin + menuH, Math.round(tRect.left - 4));
         menu.style.top = `${top}px`;
         menu.style.left = `${left}px`;
@@ -895,14 +913,19 @@
         return;
       }
 
+      // 通常横画面（最大化時含む）
       menu.style.bottom = 'auto';
       menu.style.right = 'auto';
-      const spaceBelow = window.innerHeight - tRect.bottom - margin;
-      const spaceAbove = tRect.top - margin;
-      const openAbove = spaceBelow < Math.min(menuH, 140) && spaceAbove > spaceBelow;
+      const spaceBelow = window.innerHeight - tRect.bottom - margin - 4;
+      const spaceAbove = tRect.top - margin - 4;
+      const openAbove = spaceBelow < Math.min(naturalMenuH, 180) && spaceAbove > spaceBelow;
+      const availH = Math.max(96, Math.min(248, openAbove ? spaceAbove : spaceBelow));
+      menu.style.maxHeight = `${availH}px`;
+      const renderedH = Math.min(naturalMenuH, availH);
+
       const top = openAbove
-        ? Math.max(margin, Math.round(tRect.top - Math.min(menuH, spaceAbove) - 4))
-        : Math.min(window.innerHeight - margin - 64, Math.round(tRect.bottom + 4));
+        ? Math.max(margin, Math.round(tRect.top - renderedH - 4))
+        : Math.max(margin, Math.round(tRect.bottom + 4));
       const left = Math.max(margin, Math.min(window.innerWidth - minW - margin, Math.round(tRect.left)));
       menu.style.top = `${top}px`;
       menu.style.left = `${left}px`;
@@ -978,7 +1001,11 @@
       const entry = { selectEl, wrap, trigger, menu };
       strokeGenDropdownRegistry.set(selectId, entry);
 
+      trigger.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+      });
       trigger.addEventListener('click', (e) => {
+        e.preventDefault();
         e.stopPropagation();
         const wasOpen = activeStrokeGenDropdownId === selectId && !menu.classList.contains('hidden');
         closeAllStrokeGenDropdowns();
