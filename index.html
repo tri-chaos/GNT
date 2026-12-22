@@ -983,7 +983,7 @@
       const entry = { selectEl, wrap, trigger, menu };
       strokeGenDropdownRegistry.set(selectId, entry);
 
-      trigger.addEventListener('pointerdown', (e) => {
+            trigger.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
       });
       trigger.addEventListener('click', (e) => {
