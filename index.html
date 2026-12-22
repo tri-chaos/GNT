@@ -242,6 +242,7 @@
       transform: rotate(180deg);
     }
     .sg-dd-menu {
+        .sg-dd-menu {
       position: fixed;
       z-index: 90;
       min-width: 11.5rem;
@@ -255,6 +256,7 @@
       border: 1px solid rgba(52, 211, 153, 0.45);
       box-shadow: 0 18px 38px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(251, 191, 36, 0.14);
       backdrop-filter: blur(10px);
+      transform-origin: top left;
       scrollbar-width: thin;
       scrollbar-color: rgba(52, 211, 153, 0.65) rgba(255, 255, 255, 0.05);
     }
@@ -840,21 +842,104 @@
       });
     }
 
+    function getViewportBoundsForDropdown() {
+      const vv = window.visualViewport;
+      if (vv) {
+        return {
+          left: vv.offsetLeft,
+          top: vv.offsetTop,
+          right: vv.offsetLeft + vv.width,
+          bottom: vv.offsetTop + vv.height,
+          width: vv.width,
+          height: vv.height
+        };
+      }
+      return {
+        left: 0,
+        top: 0,
+        right: window.innerWidth,
+        bottom: window.innerHeight,
+        width: window.innerWidth,
+        height: window.innerHeight
+      };
+    }
+
     function positionStrokeGenDropdownMenu(entry) {
       if (!entry || !entry.trigger || !entry.menu) return;
       const tRect = entry.trigger.getBoundingClientRect();
       const menu = entry.menu;
+      const vp = getViewportBoundsForDropdown();
       const margin = 8;
-      const minW = Math.max(176, Math.min(288, Math.round(tRect.width)));
-      menu.style.minWidth = `${minW}px`;
-      const menuH = Math.min(248, menu.scrollHeight || 220);
-      const spaceBelow = window.innerHeight - tRect.bottom - margin;
-      const spaceAbove = tRect.top - margin;
-      const openAbove = spaceBelow < Math.min(menuH, 140) && spaceAbove > spaceBelow;
-      const top = openAbove
-        ? Math.max(margin, Math.round(tRect.top - Math.min(menuH, spaceAbove) - 4))
-        : Math.min(window.innerHeight - margin - 64, Math.round(tRect.bottom + 4));
-      const left = Math.max(margin, Math.min(window.innerWidth - minW - margin, Math.round(tRect.left)));
+
+      const isPortraitRotated = window.innerHeight > window.innerWidth && !isCounterFlipped;
+      const isFlipped180 = Boolean(isCounterFlipped);
+
+      // 回転時のメニューの向きと表示サイズを同期
+      let rotDeg = 0;
+      if (isPortraitRotated) rotDeg = 90;
+      else if (isFlipped180) rotDeg = 180;
+
+      const triggerMainSize = isPortraitRotated ? tRect.height : tRect.width;
+      const menuW = Math.max(176, Math.min(288, Math.round(triggerMainSize || 184)));
+      menu.style.minWidth = `${menuW}px`;
+      menu.style.maxWidth = `${Math.max(160, Math.min(288, Math.floor((isPortraitRotated ? vp.height : vp.width) - margin * 2)))}px`;
+
+      const measuredH = Math.min(248, menu.scrollHeight || 220);
+      menu.style.maxHeight = `${Math.max(120, Math.min(248, Math.floor((isPortraitRotated ? vp.height : vp.width) * 0.65)))}px`;
+      const menuH = Math.min(248, menu.scrollHeight || measuredH);
+
+      let top = vp.top + margin;
+      let left = vp.left + margin;
+
+      if (isPortraitRotated) {
+        // 画面上では #app-root が時計回り90度回転しているため、
+        // メニューの「下方向」は画面左方向（-X）、「右方向」は画面下方向（+Y）になる
+        const spaceLeft = tRect.left - vp.left - margin;
+        const spaceRight = vp.right - tRect.right - margin;
+        const openTowardRight = spaceLeft < Math.min(menuH, 130) && spaceRight > spaceLeft;
+
+        if (openTowardRight) {
+          left = Math.min(vp.right - margin, Math.round(tRect.right + 4));
+          menu.style.transformOrigin = 'top left';
+          menu.style.transform = 'rotate(90deg) translateY(-100%)';
+        } else {
+          left = Math.max(vp.left + margin + Math.min(menuH, Math.max(80, spaceLeft)), Math.round(tRect.left - 4));
+          menu.style.transformOrigin = 'top left';
+          menu.style.transform = 'rotate(90deg)';
+        }
+
+        const maxTop = Math.max(vp.top + margin, vp.bottom - menuW - margin);
+        top = Math.max(vp.top + margin, Math.min(maxTop, Math.round(tRect.top)));
+      } else if (isFlipped180) {
+        const spaceAbove = tRect.top - vp.top - margin;
+        const spaceBelow = vp.bottom - tRect.bottom - margin;
+        const openAbove = spaceAbove < Math.min(menuH, 130) && spaceBelow > spaceAbove;
+        menu.style.transformOrigin = 'top left';
+        menu.style.transform = 'rotate(180deg)';
+
+        const anchorX = Math.max(vp.left + menuW + margin, Math.min(vp.right - margin, Math.round(tRect.right)));
+        const anchorY = openAbove
+          ? Math.max(vp.top + menuH + margin, Math.round(tRect.top - 4))
+          : Math.min(vp.bottom - margin, Math.round(tRect.bottom + menuH + 4));
+        left = anchorX;
+        top = anchorY;
+      } else {
+        menu.style.transformOrigin = 'top left';
+        menu.style.transform = rotDeg ? `rotate(${rotDeg}deg)` : 'none';
+
+        const spaceBelow = vp.bottom - tRect.bottom - margin;
+        const spaceAbove = tRect.top - vp.top - margin;
+        const openAbove = spaceBelow < Math.min(menuH, 130) && spaceAbove > spaceBelow;
+
+        const desiredH = openAbove ? Math.min(menuH, Math.max(96, spaceAbove)) : Math.min(menuH, Math.max(96, spaceBelow));
+        menu.style.maxHeight = `${desiredH}px`;
+
+        top = openAbove
+          ? Math.max(vp.top + margin, Math.round(tRect.top - desiredH - 4))
+          : Math.min(vp.bottom - desiredH - margin, Math.round(tRect.bottom + 4));
+        left = Math.max(vp.left + margin, Math.min(vp.right - menuW - margin, Math.round(tRect.left)));
+      }
+
       menu.style.top = `${top}px`;
       menu.style.left = `${left}px`;
     }
@@ -978,11 +1063,19 @@
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape' && activeStrokeGenDropdownId) closeAllStrokeGenDropdowns();
         });
-        window.addEventListener('resize', () => {
+          const repositionActiveDropdown = () => {
           if (!activeStrokeGenDropdownId) return;
           const entry = strokeGenDropdownRegistry.get(activeStrokeGenDropdownId);
           if (entry && !entry.menu.classList.contains('hidden')) positionStrokeGenDropdownMenu(entry);
-        });
+        };
+        window.addEventListener('resize', repositionActiveDropdown);
+        window.addEventListener('orientationchange', repositionActiveDropdown);
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener('resize', repositionActiveDropdown);
+          window.visualViewport.addEventListener('scroll', repositionActiveDropdown, { passive: true });
+        }
+        const scrollBody = document.getElementById('stroke-gen-modal-scroll-body');
+        if (scrollBody) scrollBody.addEventListener('scroll', closeAllStrokeGenDropdowns, { passive: true });
         const scrollBody = document.getElementById('stroke-gen-modal-scroll-body');
         if (scrollBody) scrollBody.addEventListener('scroll', closeAllStrokeGenDropdowns, { passive: true });
       }
