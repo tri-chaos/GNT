@@ -830,9 +830,8 @@
     let genMonitorSaveTimerId = null;
     const strokeGenDropdownRegistry = new Map();
     let activeStrokeGenDropdownId = null;
-
+    
     function closeAllStrokeGenDropdowns() {
-        function closeAllStrokeGenDropdowns() {
       activeStrokeGenDropdownId = null;
       strokeGenDropdownRegistry.forEach((entry) => {
         if (entry.menu) {
