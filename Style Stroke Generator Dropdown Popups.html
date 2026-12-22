@@ -840,6 +840,15 @@
       });
     }
 
+        function closeAllStrokeGenDropdowns() {
+      activeStrokeGenDropdownId = null;
+      strokeGenDropdownRegistry.forEach((entry) => {
+        if (entry.menu) entry.menu.classList.add('hidden');
+        if (entry.wrap) entry.wrap.classList.remove('is-open');
+        if (entry.trigger) entry.trigger.setAttribute('aria-expanded', 'false');
+      });
+    }
+
     function positionStrokeGenDropdownMenu(entry) {
       if (!entry || !entry.trigger || !entry.menu) return;
       const tRect = entry.trigger.getBoundingClientRect();
@@ -851,7 +860,7 @@
 
       const minW = Math.max(176, Math.min(288, Math.round(isPortraitRotated ? tRect.height : tRect.width)));
       menu.style.minWidth = `${minW}px`;
-      menu.style.transformOrigin = isCounterFlipped ? 'bottom right' : (isPortraitRotated ? 'top left' : 'top left');
+      menu.style.transformOrigin = isCounterFlipped ? 'bottom right' : 'top left';
       menu.style.transform = isCounterFlipped ? 'rotate(180deg)' : (isPortraitRotated ? 'rotate(90deg)' : 'none');
 
       const menuH = Math.min(248, menu.scrollHeight || 220);
@@ -872,9 +881,6 @@
       }
 
       if (isPortraitRotated) {
-        // #app-root が rotate(90deg) のため、画面の「左」がアプリ内の「下」。
-        // transformOrigin: top left で rotate(90deg) したメニューは left 位置から左方向へ伸びるので、
-        // メニューの「上端（＝回転前の左端）」をトリガーの「下端（画面の左端 = tRect.left）」に合わせる。
         const spaceBelowVisual = tRect.left - rRect.left - margin;
         const spaceAboveVisual = rRect.right - tRect.right - margin;
         const openAboveVisual = spaceBelowVisual < Math.min(menuH, 140) && spaceAboveVisual > spaceBelowVisual;
