@@ -249,6 +249,7 @@
       max-height: 15.5rem;
       overflow-y: auto;
       overscroll-behavior: contain;
+      touch-action: pan-y;
       padding: 0.3rem;
       border-radius: 0.75rem;
       background: linear-gradient(180deg, rgba(28, 22, 17, 0.98) 0%, rgba(15, 12, 9, 0.99) 100%);
@@ -280,6 +281,7 @@
       border: 1px solid transparent;
       text-align: left;
       cursor: pointer;
+      touch-action: manipulation;
       transition: background-color 0.1s ease, color 0.1s ease, border-color 0.1s ease;
     }
     .sg-dd-option:hover {
@@ -913,20 +915,61 @@
       menu.style.left = `${left}px`;
     }
 
+    function applyStrokeGenDropdownSelection(entry, optValue, fireChange = true) {
+      if (!entry || !entry.selectEl) return;
+      const selectEl = entry.selectEl;
+      const optionsArr = Array.from(selectEl.options);
+      const targetOpt =
+        optionsArr.find((opt) => String(opt.value) === String(optValue)) ||
+        optionsArr[0] ||
+        null;
+      if (!targetOpt) return;
+
+      const optIdx = optionsArr.indexOf(targetOpt);
+      if (optIdx >= 0) selectEl.selectedIndex = optIdx;
+      selectEl.value = targetOpt.value;
+
+      const labelSpan = entry.trigger ? entry.trigger.querySelector('.sg-dd-label') : null;
+      if (labelSpan) labelSpan.textContent = targetOpt.textContent;
+
+      if (entry.menu) {
+        entry.menu.querySelectorAll('.sg-dd-option').forEach((item) => {
+          const isSel = String(item.dataset.value) === String(targetOpt.value);
+          item.setAttribute('aria-selected', isSel ? 'true' : 'false');
+          const checkSpan = item.querySelector('.sg-dd-check');
+          if (checkSpan) checkSpan.textContent = isSel ? '✓' : '';
+        });
+      }
+
+      if (fireChange) {
+        selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+
     function syncStrokeGenDropdown(selectEl) {
       if (!selectEl) return;
       const entry = strokeGenDropdownRegistry.get(selectEl.id);
       if (!entry) return;
-      const selectedOpt = selectEl.options[selectEl.selectedIndex] || selectEl.options[0];
+      const targetVal = String(selectEl.value);
+      const optionsArr = Array.from(selectEl.options);
+      const selectedOpt =
+        optionsArr.find((opt) => String(opt.value) === targetVal) ||
+        selectEl.options[selectEl.selectedIndex] ||
+        selectEl.options[0] ||
+        null;
+      if (selectedOpt && String(selectEl.value) !== String(selectedOpt.value)) {
+        selectEl.value = selectedOpt.value;
+      }
       const labelSpan = entry.trigger.querySelector('.sg-dd-label');
       if (labelSpan) labelSpan.textContent = selectedOpt ? selectedOpt.textContent : '';
 
       entry.menu.innerHTML = '';
-      Array.from(selectEl.options).forEach((opt) => {
-        const isSelected = opt.value === selectEl.value;
+      optionsArr.forEach((opt) => {
+        const isSelected = selectedOpt ? opt === selectedOpt : String(opt.value) === targetVal;
         const item = document.createElement('button');
         item.type = 'button';
         item.className = 'sg-dd-option';
+        item.dataset.value = String(opt.value);
         item.setAttribute('role', 'option');
         item.setAttribute('aria-selected', isSelected ? 'true' : 'false');
         const textSpan = document.createElement('span');
@@ -937,10 +980,34 @@
         checkSpan.textContent = isSelected ? '✓' : '';
         item.appendChild(textSpan);
         item.appendChild(checkSpan);
-        item.addEventListener('click', (e) => {
+
+        let touchStartY = 0;
+        let touchMoved = false;
+        let handledByPointer = false;
+
+        item.addEventListener('pointerdown', (e) => {
           e.stopPropagation();
-          selectEl.value = opt.value;
-          selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+          touchStartY = e.clientY;
+          touchMoved = false;
+        });
+        item.addEventListener('pointermove', (e) => {
+          if (Math.abs(e.clientY - touchStartY) > 10) touchMoved = true;
+        }, { passive: true });
+        item.addEventListener('pointerup', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          if (touchMoved) return;
+          e.preventDefault();
+          e.stopPropagation();
+          handledByPointer = true;
+          applyStrokeGenDropdownSelection(entry, opt.value, true);
+          closeAllStrokeGenDropdowns();
+          setTimeout(() => { handledByPointer = false; }, 350);
+        });
+        item.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (handledByPointer) return;
+          applyStrokeGenDropdownSelection(entry, opt.value, true);
           closeAllStrokeGenDropdowns();
         });
         entry.menu.appendChild(item);
@@ -978,12 +1045,13 @@
       selectEl.parentNode.insertBefore(wrap, selectEl);
       wrap.appendChild(trigger);
       wrap.appendChild(selectEl);
-      document.body.appendChild(menu);
+      const appRoot = document.getElementById('app-root') || document.body;
+      appRoot.appendChild(menu);
 
       const entry = { selectEl, wrap, trigger, menu };
       strokeGenDropdownRegistry.set(selectId, entry);
 
-            trigger.addEventListener('pointerdown', (e) => {
+      trigger.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
       });
       trigger.addEventListener('click', (e) => {
