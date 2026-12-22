@@ -843,11 +843,54 @@
     function positionStrokeGenDropdownMenu(entry) {
       if (!entry || !entry.trigger || !entry.menu) return;
       const tRect = entry.trigger.getBoundingClientRect();
+      const rootEl = document.getElementById('app-root');
+      const rRect = rootEl ? rootEl.getBoundingClientRect() : { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
       const menu = entry.menu;
       const margin = 8;
-      const minW = Math.max(176, Math.min(288, Math.round(tRect.width)));
+      const isPortraitRotated = window.innerHeight > window.innerWidth && !isCounterFlipped;
+
+      const minW = Math.max(176, Math.min(288, Math.round(isPortraitRotated ? tRect.height : tRect.width)));
       menu.style.minWidth = `${minW}px`;
+      menu.style.transformOrigin = isCounterFlipped ? 'bottom right' : (isPortraitRotated ? 'top left' : 'top left');
+      menu.style.transform = isCounterFlipped ? 'rotate(180deg)' : (isPortraitRotated ? 'rotate(90deg)' : 'none');
+
       const menuH = Math.min(248, menu.scrollHeight || 220);
+
+      if (isCounterFlipped) {
+        const spaceAboveRoot = tRect.top - rRect.top - margin;
+        const spaceBelowRoot = rRect.bottom - tRect.bottom - margin;
+        const openUpVisual = spaceAboveRoot < Math.min(menuH, 140) && spaceBelowRoot > spaceAboveRoot;
+        const bottom = openUpVisual
+          ? Math.max(margin, Math.round(rRect.bottom - tRect.top + 4))
+          : Math.min(window.innerHeight - margin - 64, Math.round(rRect.bottom - tRect.bottom + 4));
+        const right = Math.max(margin, Math.min(window.innerWidth - minW - margin, Math.round(rRect.right - tRect.right)));
+        menu.style.top = 'auto';
+        menu.style.left = 'auto';
+        menu.style.bottom = `${bottom}px`;
+        menu.style.right = `${right}px`;
+        return;
+      }
+
+      if (isPortraitRotated) {
+        // #app-root が rotate(90deg) のため、画面の「左」がアプリ内の「下」。
+        // transformOrigin: top left で rotate(90deg) したメニューは left 位置から左方向へ伸びるので、
+        // メニューの「上端（＝回転前の左端）」をトリガーの「下端（画面の左端 = tRect.left）」に合わせる。
+        const spaceBelowVisual = tRect.left - rRect.left - margin;
+        const spaceAboveVisual = rRect.right - tRect.right - margin;
+        const openAboveVisual = spaceBelowVisual < Math.min(menuH, 140) && spaceAboveVisual > spaceBelowVisual;
+        const top = Math.max(margin, Math.min(window.innerHeight - minW - margin, Math.round(tRect.top)));
+        const left = openAboveVisual
+          ? Math.min(window.innerWidth - margin, Math.round(tRect.right + Math.min(menuH, spaceAboveVisual) + 4))
+          : Math.max(margin + menuH, Math.round(tRect.left - 4));
+        menu.style.top = `${top}px`;
+        menu.style.left = `${left}px`;
+        menu.style.right = 'auto';
+        menu.style.bottom = 'auto';
+        return;
+      }
+
+      menu.style.bottom = 'auto';
+      menu.style.right = 'auto';
       const spaceBelow = window.innerHeight - tRect.bottom - margin;
       const spaceAbove = tRect.top - margin;
       const openAbove = spaceBelow < Math.min(menuH, 140) && spaceAbove > spaceBelow;
