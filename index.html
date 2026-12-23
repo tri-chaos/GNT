@@ -946,7 +946,7 @@
       }
     }
 
-        function applyStrokeGenDropdownSelection(entry, optValue, fireChange = true) {
+    function applyStrokeGenDropdownSelection(entry, optValue, fireChange = true) {
       if (!entry || !entry.selectEl) return;
       const selectEl = entry.selectEl;
       const optionsArr = Array.from(selectEl.options);
@@ -1039,6 +1039,14 @@
           e.stopPropagation();
           if (handledByPointer) return;
           applyStrokeGenDropdownSelection(entry, opt.value, true);
+          closeAllStrokeGenDropdowns();
+        });
+        item.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectEl.value = opt.value;
+          selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+          // 選択変更後にトリガーのラベル表示を確実に同期
+          syncStrokeGenDropdown(selectEl);
           closeAllStrokeGenDropdowns();
         });
         entry.menu.appendChild(item);
