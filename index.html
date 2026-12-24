@@ -3231,6 +3231,7 @@
       const tplSel = document.getElementById('select-stroke-gen-template');
       const lenSel = document.getElementById('select-stroke-gen-length');
       const nameInput = document.getElementById('input-stroke-gen-name');
+      const toggleProgBtn = document.getElementById('btn-gen-toggle-prog-bar');
       const restBrushBtn = document.getElementById('btn-gen-brush-rest');
       const slDensity = document.getElementById('slider-gen-density');
       const slGhost = document.getElementById('slider-gen-ghost');
@@ -3240,7 +3241,6 @@
       const btnCopyAB = document.getElementById('btn-gen-copy-ab');
       const btnNew = document.getElementById('btn-gen-stroke-new');
       const btnVar = document.getElementById('btn-gen-stroke-var');
-      const btnOpenOverlay = document.getElementById('btn-gen-open-prog-overlay');
       const btnOverlayPlay = document.getElementById('btn-gen-overlay-play');
       const btnSave = document.getElementById('btn-gen-stroke-save');
       const btnClose = document.getElementById('btn-close-stroke-gen-modal');
@@ -3251,6 +3251,7 @@
       const scrollBody = document.getElementById('stroke-gen-modal-scroll-body');
       const btnOpenFromSetup = document.getElementById('btn-open-stroke-gen-from-setup');
 
+      populateStrokeGenTargetGenreSelect();
       if (scrollBody) setupModalVerticalScrollHelper(scrollBody);
       if (btnOpenFromSetup) btnOpenFromSetup.addEventListener('click', openStrokeGeneratorModal);
       if (btnClose) btnClose.addEventListener('click', closeStrokeGeneratorModal);
@@ -3260,6 +3261,25 @@
       if (fileInput) fileInput.addEventListener('change', handleImportStrokeGeneratorFile);
 
       if (tplSel) tplSel.addEventListener('change', () => { strokeGeneratorState.template = tplSel.value; saveAppState(); });
+      if (toggleProgBtn) toggleProgBtn.addEventListener('click', toggleGenProgOverlay);
+      if (btnOverlayPlay) btnOverlayPlay.addEventListener('click', () => { toggleGenMonitorPlayback(); });
+
+      // ★ Chordsオーバーレイのジャンル選択ボタン結線（スライド／タップ対応）
+      setupGenreSlideSelector(
+        'btn-gen-overlay-prog-genre',
+        () => progGenreIdx,
+        (nextIdx) => {
+          applyProgressionGenreIndex(nextIdx, false);
+          genMonitorBarIdx = 0;
+          renderGenOverlayProgressionBar();
+        },
+        () => {
+          cycleProgressionGenre();
+          genMonitorBarIdx = 0;
+          renderGenOverlayProgressionBar();
+        }
+      );
+
       if (lenSel) {
         lenSel.addEventListener('change', () => {
           strokeGeneratorState.stepLength = Number(lenSel.value) === 12 ? 12 : 16;
@@ -3278,13 +3298,15 @@
           }
         });
       }
+
       if (restBrushBtn) {
         restBrushBtn.addEventListener('click', () => {
           strokeGeneratorState.activeBrushMode = 'rest';
-          updateStrokeGeneratorUI();
+          updateBrushControlsUI();
           saveAppState();
         });
       }
+
       setupBrushGroupSlideButton('btn-gen-brush-up', 'up');
       setupBrushGroupSlideButton('btn-gen-brush-down', 'down');
       setupBrushGroupSlideButton('btn-gen-brush-ras', 'ras_mute');
@@ -3330,16 +3352,6 @@
           saveAppState();
           if (!isGenMonitorPlaying) strumCurrentChord(false, 'DA', false);
           showFavToast(`後半を変異（${pat.label}）`);
-        });
-      }
-      if (btnOpenOverlay) {
-        btnOpenOverlay.addEventListener('click', () => {
-          toggleGenProgOverlay();
-        });
-      }
-      if (btnOverlayPlay) {
-        btnOverlayPlay.addEventListener('click', () => {
-          toggleGenMonitorPlayback();
         });
       }
       if (btnSave) btnSave.addEventListener('click', saveGeneratedPatternToList);
