@@ -870,58 +870,44 @@
     }
 
     function renderGenOverlayProgressionBar() {
-      const overlay = document.getElementById('stroke-gen-prog-overlay');
-      const genreLabelEl = document.getElementById('btn-gen-overlay-prog-genre');
+      const genreBtn = document.getElementById('btn-gen-overlay-prog-genre');
       const listEl = document.getElementById('gen-overlay-progression-buttons');
-      if (!overlay || !listEl) return;
-
-      const gIdx = Number.isFinite(Number(strokeGeneratorState.previewProgGenreIdx))
-        ? Number(strokeGeneratorState.previewProgGenreIdx)
-        : 1;
-      const genreObj = PROGRESSION_GENRES[gIdx] || PROGRESSION_GENRES[1] || PROGRESSION_GENRES[0];
-      if (genreLabelEl && genreObj) genreLabelEl.textContent = genreObj.genreLabel;
-
-      const list = getProgressionsForGenreIndex(gIdx);
-      const savedId = genreProgMemory[gIdx] || (list[0] && list[0].id) || null;
-
-      const prevScrollLeft = listEl.scrollLeft;
-      listEl.innerHTML = '';
+      if (genreBtn) {
+        const g = PROGRESSION_GENRES[progGenreIdx] || PROGRESSION_GENRES[0];
+        genreBtn.textContent = isProgOff ? 'OFF' : g.genreLabel;
+      }
+      if (!listEl) return;
+      const savedScrollLeft = listEl.scrollLeft;
       enableHorizontalSlideIsolation(listEl, 'gen-overlay-prog', true);
-
+      listEl.innerHTML = '';
+      const list = getCurrentGenreProgressions();
       if (!Array.isArray(list) || list.length === 0) {
         const empty = document.createElement('span');
         empty.className = 'text-[10px] font-bold text-amber-200/70 px-1 whitespace-nowrap';
-        empty.textContent = 'このジャンルに進行がありません';
+        empty.textContent = '進行がありません';
         listEl.appendChild(empty);
-      } else {
-        list.forEach((prog) => {
-          const isSel = prog.id === savedId;
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.textContent = prog.name;
-          btn.className = isSel
-            ? 'shrink-0 px-2.5 py-1 rounded-md text-[10px] font-black bg-amber-500 text-stone-950 border border-amber-200 shadow transition'
-            : 'shrink-0 px-2.5 py-1 rounded-md text-[10px] font-bold bg-stone-900 text-amber-200 border border-amber-800/60 active:scale-95 transition';
-          btn.addEventListener('click', () => {
-            genreProgMemory[gIdx] = prog.id;
-            genMonitorBarIdx = 0;
-            renderGenOverlayProgressionBar();
-            saveAppState();
-            if (isGenMonitorPlaying) {
-              genMonitorStepIdx = 0;
-              executeGenMonitorTick();
-            } else {
-              ensureAudioReady();
-              const prevChord = currentChordKey;
-              currentChordKey = (prog.chords && prog.chords[0]) || currentChordKey;
-              strumCurrentChord(false, 'DA', false, true);
-              currentChordKey = prevChord;
-            }
-          });
-          listEl.appendChild(btn);
-        });
+        return;
       }
-      listEl.scrollLeft = prevScrollLeft;
+      const activeProgId = (!isProgOff && activeProgression && activeProgression.id) ? activeProgression.id : null;
+      list.forEach((prog) => {
+        const isSelected = (!isProgOff && prog.id && activeProgId !== null && prog.id === activeProgId);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = prog.name;
+        btn.className = isSelected
+          ? 'shrink-0 px-2.5 py-0.5 rounded-md font-black text-[9.5px] bg-amber-500 text-stone-950 border border-amber-200 ring-1 ring-amber-200 shadow transition'
+          : 'shrink-0 px-2.5 py-0.5 rounded-md font-bold text-[9.5px] bg-stone-900/90 text-amber-200/85 border border-amber-900/50 active:scale-95 transition';
+        btn.addEventListener('click', () => {
+          if (isClickSuppressedBySlide(btn)) return;
+          ensureAudioReady();
+          selectProgression(prog);
+          genMonitorBarIdx = 0;
+          renderGenOverlayProgressionBar();
+          showFavToast(`進行: ${prog.name}`);
+        });
+        listEl.appendChild(btn);
+      });
+      listEl.scrollLeft = savedScrollLeft;
     }
 
     function showGenProgOverlay() {
