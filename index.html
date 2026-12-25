@@ -5849,7 +5849,7 @@
     function stopPreviewProgression() {
       isPreviewPlaying = false; isPreviewPausedByGesture = false; clearPreviewClock(); previewTickCount = 0;
       const btn = document.getElementById('btn-preview-play');
-      if (btn) { btn.textContent = 'PLAY'; btn.className = 'flex-1 px-1.5 rounded-md text-[10px] font-black tracking-tight bg-gradient-to-b from-indigo-900/90 to-indigo-950/95 text-indigo-200 border border-indigo-400/50 active:scale-95 transition flex items-center justify-center'; }
+      if (btn) { btn.textContent = 'PLAY'; btn.className = 'flex-1 px-1.5 rounded-md text-[10px] font-black bg-gradient-to-b from-red-900/90 to-red-950/95 text-amber-100 border border-red-400/50 shadow active:scale-95 transition flex items-center justify-center'; }
       if (!isAutoPlaying) updateBeatUI(-1);
     }
 
