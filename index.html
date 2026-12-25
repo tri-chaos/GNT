@@ -239,7 +239,7 @@
 
       <div class="flex-1 flex items-stretch gap-2 overflow-hidden min-w-0 h-[3.7rem]">
         <div id="fav-presets-stack" class="flex flex-col justify-between gap-1 shrink-0 w-12 h-full">
-          <button id="btn-favorite-combo" type="button" title="タップでお気に入り表示切替 / 下スライドでグループ管理" class="flex-1 w-full h-full rounded-md bg-gradient-to-t from-red-950/95 to-red-900/90 text-amber-200 border border-red-700/90 shadow active:scale-95 transition flex items-center justify-center gap-0.5 leading-none px-1">
+          <button id="btn-favorite-combo" type="button" title="タップでお気に入り表示切替 / 下スライドでグループ管理" class="flex-1 w-full h-full rounded-md bg-gradient-to-b from-red-950/95 to-red-900/90 text-amber-200 border border-red-700/90 shadow active:scale-95 transition flex items-center justify-center gap-0.5 leading-none px-1">
             <span class="text-[9px] font-black tracking-tighter">FAV</span>
             <span class="text-[10px] text-amber-300">★</span>
           </button>
@@ -291,7 +291,7 @@
         </div>
 
         <div class="flex flex-col items-stretch justify-between gap-1.5 w-[3.4rem] h-full shrink-0">
-          <button id="btn-preview-play" type="button" title="タップで再生/停止、下スライドでStroke Generator" class="flex-1 px-1.5 rounded-md text-[10px] font-black bg-gradient-to-b from-lime-700/90 to-violet-800/90 text-yellow-200 border border-teal-400/75 shadow active:scale-95 transition flex items-center justify-center">
+          <button id="btn-preview-play" type="button" title="タップで再生/停止、下スライドでStroke Generator" class="flex-1 px-1.5 rounded-md text-[10px] font-black bg-gradient-to-t from-lime-700/90 to-violet-800/90 text-yellow-200 border border-teal-400/75 shadow active:scale-95 transition flex items-center justify-center">
             MIX
           </button>
           <button id="btn-auto-play" type="button" class="flex-1 px-1.5 rounded-md text-[10px] font-black tracking-wide bg-emerald-950/90 text-emerald-300 border border-emerald-600/50 active:scale-95 transition flex items-center justify-center">
@@ -398,7 +398,7 @@
           </div>
           <!-- 右側：MIXボタンエリア（左角を直角にし、左側に薄い区切り線を入れる） -->
           <div class="shrink-0 px-1 py-1 rounded-r-xl rounded-l-none bg-[#221a13]/98 border-y-2 border-r-2 border-l border-l-amber-400/35 border-amber-400/85 backdrop-blur-md flex items-center">
-            <button id="btn-gen-overlay-play" type="button" class="h-full w-12 py-1.5 rounded-md text-[8px] font-black bg-gradient-to-b from-lime-700/90 to-violet-800/90 text-yellow-200 border border-teal-400/75 shadow active:scale-95 whitespace-nowrap leading-tight flex flex-col items-center justify-center gap-2">
+            <button id="btn-gen-overlay-play" type="button" class="h-full w-12 py-1.5 rounded-md text-[8px] font-black bg-gradient-to-t from-lime-700/90 to-violet-800/90 text-yellow-200 border border-teal-400/75 shadow active:scale-95 whitespace-nowrap leading-tight flex flex-col items-center justify-center gap-2">
               <span>MIX</span>
             </button>
           </div>
@@ -778,7 +778,7 @@
           overlayBtn.className = 'w-12 py-1.5 rounded-md text-[8px] font-black bg-amber-500 text-stone-950 border border-amber-200 shadow active:scale-85 transition whitespace-nowrap leading-tight flex flex-col items-center justify-center gap-2';
         } else {
           overlayBtn.textContent = 'MIX';
-          overlayBtn.className = 'w-12 py-1.5 rounded-md text-[8px] font-black bg-gradient-to-b from-lime-700/90 to-violet-800/90 text-yellow-200 border border-teal-400/75 shadow active:scale-85 transition whitespace-nowrap leading-tight flex flex-col items-center justify-center gap-2';
+          overlayBtn.className = 'w-12 py-1.5 rounded-md text-[8px] font-black bg-gradient-to-t from-lime-700/90 to-violet-800/90 text-yellow-200 border border-teal-400/75 shadow active:scale-85 transition whitespace-nowrap leading-tight flex flex-col items-center justify-center gap-2';
         }
       }
       if (chordEl) {
@@ -5849,7 +5849,7 @@
     function stopPreviewProgression() {
       isPreviewPlaying = false; isPreviewPausedByGesture = false; clearPreviewClock(); previewTickCount = 0;
       const btn = document.getElementById('btn-preview-play');
-      if (btn) { btn.textContent = 'MIX'; btn.className = 'flex-1 px-1.5 rounded-md text-[10px] font-black bg-gradient-to-b from-lime-700/90 to-violet-800/90 text-yellow-200 border border-teal-400/75 shadow active:scale-95 transition flex items-center justify-center'; }
+      if (btn) { btn.textContent = 'MIX'; btn.className = 'flex-1 px-1.5 rounded-md text-[10px] font-black bg-gradient-to-t from-lime-700/90 to-violet-800/90 text-yellow-200 border border-teal-400/75 shadow active:scale-95 transition flex items-center justify-center'; }
       if (!isAutoPlaying) updateBeatUI(-1);
     }
 
