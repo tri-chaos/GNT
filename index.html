@@ -215,6 +215,11 @@
       box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
       cursor: pointer;
     }
+
+    .gen-slide-select {
+      touch-action: none;
+      cursor: ns-resize;
+    }
   </style>
 </head>
 <body>
@@ -428,8 +433,12 @@
         <div id="stroke-gen-modal-scroll-body" class="modal-scroll-body flex-1 min-h-0 p-2.5 flex flex-col gap-2.5">
           <div class="grid grid-cols-3 gap-2">
             <div class="flex flex-col gap-0.5">
-              <label for="select-stroke-gen-template" class="text-[9px] font-bold text-stone-300">テンプレート枠</label>
-              <select id="select-stroke-gen-template" class="px-2 py-1 rounded-md bg-stone-900 text-amber-100 text-[10px] font-bold border border-stone-700 focus:outline-none focus:border-emerald-400">
+              <span class="text-[9px] font-bold text-stone-300">テンプレート枠</span>
+              <div id="slide-stroke-gen-template" role="button" tabindex="0" title="上下スライド（またはタップ）でテンプレート枠を変更" class="gen-slide-select px-2 py-1 rounded-md bg-stone-900 text-amber-100 text-[10px] font-bold border border-stone-700 flex items-center justify-between gap-1 select-none">
+                <span id="val-stroke-gen-template" class="truncate">8ビート系</span>
+                <span class="text-[8px] text-emerald-300 font-black leading-none shrink-0">▲▼</span>
+              </div>
+              <select id="select-stroke-gen-template" class="hidden">
                 <option value="8beat">8ビート系</option>
                 <option value="16beat">16ビート系</option>
                 <option value="shuffle">シャッフル（Swing）</option>
@@ -438,8 +447,12 @@
               </select>
             </div>
             <div class="flex flex-col gap-0.5">
-              <label for="select-stroke-gen-length" class="text-[9px] font-bold text-stone-300">ステップ長</label>
-              <select id="select-stroke-gen-length" class="px-2 py-1 rounded-md bg-stone-900 text-amber-100 text-[10px] font-bold border border-stone-700 focus:outline-none focus:border-emerald-400">
+              <span class="text-[9px] font-bold text-stone-300">ステップ長</span>
+              <div id="slide-stroke-gen-length" role="button" tabindex="0" title="上下スライド（またはタップ）でステップ長を変更" class="gen-slide-select px-2 py-1 rounded-md bg-stone-900 text-amber-100 text-[10px] font-bold border border-stone-700 flex items-center justify-between gap-1 select-none">
+                <span id="val-stroke-gen-length" class="truncate">16ステップ (4/4)</span>
+                <span class="text-[8px] text-emerald-300 font-black leading-none shrink-0">▲▼</span>
+              </div>
+              <select id="select-stroke-gen-length" class="hidden">
                 <option value="16">16ステップ (4/4)</option>
                 <option value="12">12ステップ (3/4・6/8)</option>
               </select>
@@ -3015,6 +3028,85 @@
       });
     }
 
+    function bindSelectSlideSwitch(slideId, selectId, onAfterChange) {
+      const slideEl = document.getElementById(slideId);
+      const selectEl = document.getElementById(selectId);
+      if (!slideEl || !selectEl || slideEl.dataset.slideBound === '1') return;
+      slideEl.dataset.slideBound = '1';
+
+      let activePid = null;
+      let startX = 0;
+      let startY = 0;
+      let startIdx = 0;
+      let lastAppliedIdx = -1;
+      let didSlide = false;
+
+      const commitIndex = (rawIdx) => {
+        const opts = selectEl.options;
+        if (!opts || opts.length === 0) return;
+        const clamped = Math.min(opts.length - 1, Math.max(0, rawIdx));
+        if (clamped === lastAppliedIdx && selectEl.selectedIndex === clamped) return;
+        lastAppliedIdx = clamped;
+        selectEl.selectedIndex = clamped;
+        selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+        if (typeof onAfterChange === 'function') onAfterChange(selectEl.value);
+      };
+
+      slideEl.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+        activePid = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        startIdx = Math.max(0, selectEl.selectedIndex);
+        lastAppliedIdx = startIdx;
+        didSlide = false;
+        try { slideEl.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+
+      slideEl.addEventListener('pointermove', (e) => {
+        if (activePid !== e.pointerId) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const delta = isCounterFlipped
+          ? -(e.clientY - startY)
+          : (window.innerHeight > window.innerWidth
+            ? (startX - e.clientX)
+            : (startY - e.clientY));
+        if (Math.abs(delta) >= 10) {
+          didSlide = true;
+          const stepDelta = Math.trunc(delta / 18);
+          commitIndex(startIdx + stepDelta);
+        }
+      });
+
+      const finishPointer = (e) => {
+        if (activePid !== e.pointerId) return;
+        activePid = null;
+        try { slideEl.releasePointerCapture(e.pointerId); } catch (err) {}
+        if (!didSlide) {
+          const opts = selectEl.options;
+          if (opts && opts.length > 0) {
+            const nextIdx = (Math.max(0, selectEl.selectedIndex) + 1) % opts.length;
+            commitIndex(nextIdx);
+          }
+        }
+      };
+
+      slideEl.addEventListener('pointerup', finishPointer);
+      slideEl.addEventListener('pointercancel', finishPointer);
+
+      slideEl.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const opts = selectEl.options;
+        if (!opts || opts.length === 0) return;
+        const dir = e.deltaY > 0 ? 1 : -1;
+        commitIndex(Math.max(0, selectEl.selectedIndex) + dir);
+      }, { passive: false });
+    }
+    
     function updateStrokeGeneratorUI() {
       strokeGeneratorState.targetGenreId = 'custom';
       const tplSel = document.getElementById('select-stroke-gen-template');
@@ -3032,6 +3124,10 @@
 
       if (tplSel) tplSel.value = strokeGeneratorState.template || '8beat';
       if (lenSel) lenSel.value = String(strokeGeneratorState.stepLength === 12 ? 12 : 16);
+      const valTpl = document.getElementById('val-stroke-gen-template');
+      const valLen = document.getElementById('val-stroke-gen-length');
+      if (valTpl && tplSel && tplSel.selectedOptions[0]) valTpl.textContent = tplSel.selectedOptions[0].textContent;
+      if (valLen && lenSel && lenSel.selectedOptions[0]) valLen.textContent = lenSel.selectedOptions[0].textContent;
       if (slDensity) slDensity.value = strokeGeneratorState.density;
       if (slGhost) slGhost.value = strokeGeneratorState.ghostPct;
       if (slArp) slArp.value = strokeGeneratorState.arpPct;
@@ -3245,17 +3341,37 @@
       if (btnImport) btnImport.addEventListener('click', triggerImportStrokeGenerator);
       if (fileInput) fileInput.addEventListener('change', handleImportStrokeGeneratorFile);
 
-      if (tplSel) tplSel.addEventListener('change', () => { strokeGeneratorState.template = tplSel.value; saveAppState(); });
-      if (lenSel) {
-        lenSel.addEventListener('change', () => {
-          strokeGeneratorState.stepLength = Number(lenSel.value) === 12 ? 12 : 16;
-          strokeGeneratorState.slotA.steps = normalizeStepsLength(strokeGeneratorState.slotA.steps, strokeGeneratorState.stepLength);
-          strokeGeneratorState.slotB.steps = normalizeStepsLength(strokeGeneratorState.slotB.steps, strokeGeneratorState.stepLength);
-          genMonitorStepIdx = 0;
-          updateStrokeGeneratorUI();
-          saveAppState();
+            const applyTemplateFromSelect = () => {
+        if (!tplSel) return;
+        strokeGeneratorState.template = tplSel.value;
+        updateStrokeGeneratorUI();
+        saveAppState();
+      };
+      const applyLengthFromSelect = () => {
+        if (!lenSel) return;
+        strokeGeneratorState.stepLength = Number(lenSel.value) === 12 ? 12 : 16;
+        strokeGeneratorState.slotA.steps = normalizeStepsLength(strokeGeneratorState.slotA.steps, strokeGeneratorState.stepLength);
+        strokeGeneratorState.slotB.steps = normalizeStepsLength(strokeGeneratorState.slotB.steps, strokeGeneratorState.stepLength);
+        genMonitorStepIdx = 0;
+        updateStrokeGeneratorUI();
+        saveAppState();
+      };
+
+      if (tplSel) tplSel.addEventListener('change', applyTemplateFromSelect);
+      bindSelectSlideSwitch('slide-stroke-gen-template', 'select-stroke-gen-template', applyTemplateFromSelect);
+
+      if (previewGenreSel) {
+        previewGenreSel.addEventListener('change', () => {
+          const val = parseInt(previewGenreSel.value, 10);
+          if (!Number.isNaN(val)) {
+            strokeGeneratorState.previewProgGenreIdx = val;
+            genMonitorBarIdx = 0;
+            saveAppState();
+          }
         });
       }
+      if (lenSel) lenSel.addEventListener('change', applyLengthFromSelect);
+      bindSelectSlideSwitch('slide-stroke-gen-length', 'select-stroke-gen-length', applyLengthFromSelect);
       if (nameInput) {
         nameInput.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
