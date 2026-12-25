@@ -508,7 +508,7 @@
             <button id="btn-gen-stroke-var" type="button" class="flex-1 min-w-[6.5rem] py-1.5 px-2.5 rounded-md text-[10px] font-black tracking-tight bg-transparent text-white border border-cyan-200/70 shadow-lg shadow-cyan-950/60 active:brightness-110 active:scale-95 transition">
               Shuffle End
             </button>
-            <button id="btn-gen-open-prog-overlay" type="button" class="py-1.5 px-3 rounded-md text-[10px] font-black bg-gradient-to-br from-teal-800/90 to-teal-900/95 text-teal-100 border border-teal-400/50 shadow active:scale-95 transition">
+            <button id="btn-gen-open-prog-overlay" type="button" class="py-1.5 px-3 rounded-md text-[10px] font-black bg-gradient-to-br from-teal-800/95 to-teal-900/95 text-zinc-300 border border-teal-400/50 shadow active:scale-95 transition">
               Chords
             </button>
             <button id="btn-gen-stroke-save" type="button" class="shrink-0 px-2.5 py-1.5 rounded-md text-[10px] font-black bg-stone-900/95 text-amber-300 border border-amber-500/60 active:scale-95 transition">
@@ -930,7 +930,7 @@
       const openBtn = document.getElementById('btn-gen-open-prog-overlay');
       if (overlay) overlay.classList.add('hidden');
       if (openBtn) {
-        openBtn.className = 'py-1.5 px-3 rounded-md text-[10px] font-black bg-gradient-to-b from-teal-900/90 to-teal-950/95 text-teal-200 border border-teal-400/50 shadow active:scale-95 transition';
+        openBtn.className = 'py-1.5 px-3 rounded-md text-[10px] font-black bg-gradient-to-b from-teal-800/95 to-teal-900/95 text-zinc-300 border border-teal-400/50 shadow active:scale-95 transition';
       }
     }
 
@@ -3969,7 +3969,7 @@
           btn.className = 'flex-1 w-full rounded-md bg-gradient-to-br from-lime-400/95 to-lime-500/95 text-zinc-500 border border-teal-200/70 shadow active:scale-95 transition flex items-center justify-center leading-none px-1' + (showTwoRowFav ? ' hidden' : '');
         } else {
           label.textContent = 'Chords';
-          btn.className = 'flex-1 w-full rounded-md bg-gradient-to-br from-teal-800/95 to-teal-900/95 text-zinc-200 border border-teal-400/50 shadow active:scale-95 transition flex items-center justify-center leading-none px-1' + (showTwoRowFav ? ' hidden' : '');
+          btn.className = 'flex-1 w-full rounded-md bg-gradient-to-br from-teal-800/95 to-teal-900/95 text-zinc-300 border border-teal-400/50 shadow active:scale-95 transition flex items-center justify-center leading-none px-1' + (showTwoRowFav ? ' hidden' : '');
         }
       }
     }
