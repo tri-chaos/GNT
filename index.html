@@ -398,7 +398,7 @@
           </div>
           <!-- 右側：MIXボタンエリア（左角を直角にし、左側に薄い区切り線を入れる） -->
           <div class="shrink-0 px-1 py-1 rounded-r-xl rounded-l-none bg-[#221a13]/98 border-y-2 border-r-2 border-l border-l-amber-400/35 border-amber-400/85 backdrop-blur-md flex items-center">
-            <button id="btn-gen-overlay-play" type="button" class="h-full w-12 py-1.5 rounded-md text-[8px] font-black bg-stone-900/95 text-amber-300 border border-amber-500/60 active:scale-95 whitespace-nowrap leading-tight flex flex-col items-center justify-center gap-2">
+            <button id="btn-gen-overlay-play" type="button" class="h-full w-12 py-1.5 rounded-md text-[8px] font-black bg-gradient-to-b from-indigo-900/90 to-indigo-950/95 text-indigo-200 border border-indigo-400/50 active:scale-95 whitespace-nowrap leading-tight flex flex-col items-center justify-center gap-2">
               <span>MIX</span>
             </button>
           </div>
@@ -778,7 +778,7 @@
           overlayBtn.className = 'w-12 py-1.5 rounded-md text-[8px] font-black bg-amber-500 text-stone-950 border border-amber-200 shadow active:scale-85 transition whitespace-nowrap leading-tight flex flex-col items-center justify-center gap-2';
         } else {
           overlayBtn.textContent = 'MIX';
-          overlayBtn.className = 'w-12 py-1.5 rounded-md text-[8px] font-black bg-stone-900/95 to-text-amber-300 border border-amber-500/60 active:scale-85 transition whitespace-nowrap leading-tight flex flex-col items-center justify-center gap-2';
+          overlayBtn.className = 'w-12 py-1.5 rounded-md text-[8px] font-black bg-gradient-to-b from-indigo-900/90 to-indigo-950/95 text-indigo-200 border border-indigo-400/50 active:scale-85 transition whitespace-nowrap leading-tight flex flex-col items-center justify-center gap-2';
         }
       }
       if (chordEl) {
@@ -3886,7 +3886,7 @@
           label.textContent = 'Create';
           btn.className = 'flex-1 w-full rounded-md bg-gradient-to-b from-emerald-700/95 to-emerald-950/95 text-emerald-100 border border-emerald-300/70 shadow active:scale-95 transition flex items-center justify-center leading-none px-1' + (showTwoRowFav ? ' hidden' : '');
         } else {
-          label.textContent = 'Styles';
+          label.textContent = 'Chords';
           btn.className = 'flex-1 w-full rounded-md bg-gradient-to-b from-indigo-900/95 to-indigo-950/95 text-indigo-200 border border-indigo-400/50 shadow active:scale-95 transition flex items-center justify-center leading-none px-1' + (showTwoRowFav ? ' hidden' : '');
         }
       }
@@ -6008,7 +6008,7 @@
           else appendProgressionItems(activeProgContainer, combinedCustomList);
         } else {
           const curGenreObj = PROGRESSION_GENRES[progGenreIdx];
-          if (curGenreObj && curGenreObj.id === 'custom' && currentList.length === 0) { const hint = document.createElement('span'); hint.className = 'text-[10px] font-bold text-amber-200/70 px-1 whitespace-nowrap'; hint.textContent = 'Stylesを押してCreateに切り替え→コード進行を作成'; activeProgContainer.appendChild(hint); }
+          if (curGenreObj && curGenreObj.id === 'custom' && currentList.length === 0) { const hint = document.createElement('span'); hint.className = 'text-[10px] font-bold text-amber-200/70 px-1 whitespace-nowrap'; hint.textContent = 'Chordsを押してCreateに切り替え→コード進行を作成'; activeProgContainer.appendChild(hint); }
           else appendProgressionItems(activeProgContainer, currentList);
         }
         activeProgContainer.scrollLeft = savedProgScrollLeft;
