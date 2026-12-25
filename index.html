@@ -3341,7 +3341,7 @@
       if (btnImport) btnImport.addEventListener('click', triggerImportStrokeGenerator);
       if (fileInput) fileInput.addEventListener('change', handleImportStrokeGeneratorFile);
 
-            const applyTemplateFromSelect = () => {
+      const applyTemplateFromSelect = () => {
         if (!tplSel) return;
         strokeGeneratorState.template = tplSel.value;
         updateStrokeGeneratorUI();
@@ -3359,14 +3359,6 @@
 
       if (tplSel) tplSel.addEventListener('change', applyTemplateFromSelect);
       bindSelectSlideSwitch('slide-stroke-gen-template', 'select-stroke-gen-template', applyTemplateFromSelect);
-
-      if (previewGenreSel) {
-        previewGenreSel.addEventListener('change', () => {
-          const val = parseInt(previewGenreSel.value, 10);
-          if (!Number.isNaN(val)) {
-            strokeGeneratorState.previewProgGenreIdx = val;
-            genMonitorBarIdx = 0;
-            saveAppState();
           }
         });
       }
