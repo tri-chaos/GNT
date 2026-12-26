@@ -899,8 +899,8 @@
         btn.type = 'button';
         btn.textContent = prog.name;
         btn.className = isSelected
-          ? 'shrink-0 px-2.5 py-0.5 rounded-md font-black text-[9.5px] leading-none bg-amber-500 text-stone-950 border border-amber-200 shadow transition'
-          : 'shrink-0 px-2.5 py-0.5 rounded-md font-bold text-[9.5px] bg-stone-900/90 text-amber-200/85 border border-amber-900/50 active:scale-95 transition';
+          ? 'shrink-0 px-2.5 py-[2px] rounded-md font-black text-[9.5px] bg-amber-500 text-stone-950 border border-amber-200 shadow transition'
+          : 'shrink-0 px-2.5 py-[2px] rounded-md font-bold text-[9.5px] bg-stone-900/90 text-amber-200/85 border border-amber-900/50 active:scale-95 transition';
         btn.addEventListener('click', () => {
           ensureAudioReady();
           strokeGeneratorState.previewProgGenreIdx = progGenreIdx;
