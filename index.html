@@ -6216,7 +6216,7 @@
           const draftCount = isCustomChordPresetView ? draftCustomChords.filter(c => c === key).length : 0;
           const isCurrentActive = (key === currentChordKey);
           if (draftCount > 0) {
-            btn.className = 'shrink-0 px-2.5 py-1 rounded-md font-black text-[10px] bg-cyan-400 text-stone-950 border border-cyan-100 ring-1 ring-cyan-200 shadow transition inline-flex items-center gap-1';
+            btn.className = 'shrink-0 px-2.5 py-1 rounded-md font-black text-[10px] leading-none bg-cyan-400 text-stone-950 border border-cyan-100 ring-1 ring-inset ring-cyan-200 shadow transition inline-flex items-center gap-1';
             btn.innerHTML = `<span>${key}</span><span class="px-1 py-0.2 rounded bg-stone-950/80 text-cyan-200 text-[9px] font-black">${draftCount}</span>`;
           } else {
             btn.textContent = key;
