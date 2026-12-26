@@ -3999,7 +3999,7 @@
           btn.type = 'button';
           btn.textContent = grp.name;
           btn.className = (grp.id === targetGroupId)
-            ? 'shrink-0 px-2.5 py-1 rounded-md text-[10px] font-bold tracking-tight bg-gradient-to-br from-sky-800/95 to-teal-500/95 text-teal-200 border border-sky-200 shadow transition'
+            ? 'shrink-0 px-2.5 py-1 rounded-md text-[10px] font-bold tracking-tight bg-gradient-to-bl from-sky-800/95 to-teal-500/95 text-teal-200 border border-sky-200 shadow transition'
             : 'shrink-0 px-2.5 py-1 rounded-md text-[10px] font-bold bg-stone-900 text-amber-200 border border-stone-700 active:scale-95 transition';
           btn.addEventListener('click', () => {
             activeFavGroupId = grp.id;
@@ -4975,7 +4975,7 @@
       const opts = getFavGroupOptions();
       const cur = opts[getActiveFavGroupOptionIndex()] || opts[0];
       btn.textContent = cur ? cur.name : 'グループ1';
-      btn.className = 'shrink-0 px-2.5 py-1 rounded-md text-[10px] font-bold tracking-tight bg-gradient-to-br from-sky-800/95 to-teal-500/95 text-cyan-200 border border-sky-200 shadow active:scale-95 transition';
+      btn.className = 'shrink-0 px-2.5 py-1 rounded-md text-[10px] font-bold tracking-tight bg-gradient-to-bl from-sky-800/95 to-teal-500/95 text-cyan-200 border border-sky-200 shadow active:scale-95 transition';
     }
 
     function cycleFavGroupOption() {
