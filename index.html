@@ -4962,7 +4962,7 @@
       const genreBtn = document.getElementById('btn-chord-genre');
       if (!genreBtn) return;
       genreBtn.textContent = (CHORD_GENRES[chordGenreIdx] || CHORD_GENRES[0]).label;
-      genreBtn.className = 'shrink-0 px-2.5 py-1 rounded-md text-[10px] font-black tracking-tight bg-gradient-to-br from-yellow-900/95 to-amber-700/95 text-amber-100 border border-amber-400/50 shadow active:scale-95 transition';
+      genreBtn.className = 'shrink-0 px-2.5 py-1 rounded-md text-[10px] font-black tracking-tight bg-gradient-to-bl from-amber-950/95 to-yellow-700/95 text-amber-100 border border-amber-400/50 shadow active:scale-95 transition';
     }
 
     function cycleChordGenre() { chordGenreIdx = (chordGenreIdx + 1) % CHORD_GENRES.length; updateChordGenreButtonUI(); buildControlButtons(); saveAppState(); }
