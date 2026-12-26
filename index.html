@@ -3999,7 +3999,7 @@
           btn.type = 'button';
           btn.textContent = grp.name;
           btn.className = (grp.id === targetGroupId)
-            ? 'shrink-0 px-2.5 py-1 rounded-md text-[10px] font-black bg-amber-500 text-stone-950 border border-amber-200 shadow transition'
+            ? 'shrink-0 px-2.5 py-1 rounded-md text-[10px] font-bold tracking-tight bg-gradient-to-br from-sky-800/95 to-teal-500/95 text-zinc-500 border border-sky-200 shadow transition'
             : 'shrink-0 px-2.5 py-1 rounded-md text-[10px] font-bold bg-stone-900 text-amber-200 border border-stone-700 active:scale-95 transition';
           btn.addEventListener('click', () => {
             activeFavGroupId = grp.id;
