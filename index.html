@@ -899,7 +899,7 @@
         btn.type = 'button';
         btn.textContent = prog.name;
         btn.className = isSelected
-          ? 'shrink-0 px-2.5 py-0.5 rounded-md font-black text-[9.5px] leading-none bg-amber-500 text-stone-950 border border-amber-200 ring-1 ring-inset ring-amber-200 shadow transition'
+          ? 'shrink-0 px-2.5 py-0.5 rounded-md font-black text-[9.5px] leading-none bg-amber-500 text-stone-950 border border-amber-200 shadow transition'
           : 'shrink-0 px-2.5 py-0.5 rounded-md font-bold text-[9.5px] bg-stone-900/90 text-amber-200/85 border border-amber-900/50 active:scale-95 transition';
         btn.addEventListener('click', () => {
           ensureAudioReady();
@@ -5777,7 +5777,7 @@
             btn.textContent = pat.label;
             const cornerClass = isCustomGenre ? 'rounded-l-md' : 'rounded-md';
             btn.className = isSelected
-              ? `stroke-pat-btn shrink-0 px-3 py-1 ${cornerClass} text-[10px] leading-none font-black tracking-tight bg-amber-500 text-stone-950 border border-amber-200 ring-1 ring-inset ring-amber-200 shadow transition`
+              ? `stroke-pat-btn shrink-0 px-3 py-1 ${cornerClass} text-[10px] font-black tracking-tight bg-amber-500 text-stone-950 border border-amber-200 shadow transition`
               : `stroke-pat-btn shrink-0 px-3 py-1 ${cornerClass} text-[10px] font-bold tracking-tight bg-stone-900/90 text-amber-200/85 border border-amber-900/50 active:scale-95 transition`;
             btn.addEventListener('click', () => {
               ensureAudioReady();
@@ -6096,8 +6096,8 @@
         else btn.textContent = prog.name;
         if (isNoteModeSelected) { btn.disabled = true; btn.className = `prog-btn shrink-0 px-3 py-1 ${cornerClass} font-bold text-[10px] bg-stone-900/50 text-stone-500 border border-stone-800/40 opacity-45 cursor-not-allowed transition flex items-center gap-1`; }
         else btn.className = isDraft ? `prog-btn shrink-0 px-3 py-1 ${cornerClass} font-black text-[10px] bg-emerald-400 text-stone-950 border border-emerald-100 shadow-lg transition flex items-center gap-1`
-          : (multiOrder !== -1 && selectedCustomProgIds.length > 1 ? `prog-btn shrink-0 px-3 py-1 ${cornerClass} font-black text-[10px] leading-none bg-cyan-400 text-stone-950 border border-cyan-100 ring-1 ring-inset ring-cyan-200 shadow transition flex items-center gap-1`
-            : (isSelected ? `prog-btn shrink-0 px-3 py-1 ${cornerClass} font-black text-[10px] bg-amber-500 text-stone-950 border border-amber-200 ring-1 ring-inset ring-amber-200 shadow transition flex items-center gap-1`
+          : (multiOrder !== -1 && selectedCustomProgIds.length > 1 ? `prog-btn shrink-0 px-3 py-1 ${cornerClass} font-black text-[10px] bg-cyan-400 text-stone-950 border border-cyan-100 shadow transition flex items-center gap-1`
+            : (isSelected ? `prog-btn shrink-0 px-3 py-1 ${cornerClass} font-black text-[10px] bg-amber-500 text-stone-950 border border-amber-200 shadow transition flex items-center gap-1`
               : `prog-btn shrink-0 px-3 py-1 ${cornerClass} font-bold text-[10px] bg-stone-900/90 text-amber-200/85 border border-amber-900/50 active:scale-95 transition flex items-center gap-1`));
         const consumeLongPress = attachLongPressRegister(btn, () => {
           if (isNoteModeSelected || isDraft || !prog.id) return;
@@ -6138,7 +6138,7 @@
         const wrap = document.createElement('div'); wrap.className = 'inline-flex items-stretch shrink-0'; wrap.dataset.favSelected = isSelected ? 'true' : 'false';
         const btn = document.createElement('button'); btn.type = 'button'; btn.title = `${combo.name}（所属${gids.length}G・タップで適用 / 長押しで選択中Gへ登録）`; btn.textContent = `★ ${combo.name}`;
         btn.className = isSelected
-          ? 'shrink-0 px-2.5 py-1 rounded-l-md font-black text-[10px] bg-amber-500 text-stone-950 border border-amber-200 ring-1 ring-inset ring-amber-200 shadow transition'
+          ? 'shrink-0 px-2.5 py-1 rounded-l-md font-black text-[10px] bg-amber-500 text-stone-950 border border-amber-200 shadow transition'
           : 'shrink-0 px-2.5 py-1 rounded-l-md font-bold text-[10px] bg-stone-900/90 text-amber-200/90 border border-amber-800/60 active:scale-95 transition';
         const consumeLongPress = attachLongPressRegister(btn, () => registerComboIntoGroup(combo));
         btn.addEventListener('click', () => { if (consumeLongPress()) return; applyFavoriteCombination(combo, realIdx, false); });
@@ -6216,12 +6216,12 @@
           const draftCount = isCustomChordPresetView ? draftCustomChords.filter(c => c === key).length : 0;
           const isCurrentActive = (key === currentChordKey);
           if (draftCount > 0) {
-            btn.className = 'shrink-0 px-2.5 py-1 rounded-md font-black text-[10px] leading-none bg-cyan-400 text-stone-950 border border-cyan-100 ring-1 ring-inset ring-cyan-200 shadow transition inline-flex items-center gap-1';
+            btn.className = 'shrink-0 px-2.5 py-1 rounded-md font-black text-[10px] bg-cyan-400 text-stone-950 border border-cyan-100 shadow transition inline-flex items-center gap-1';
             btn.innerHTML = `<span>${key}</span><span class="px-1 py-0.2 rounded bg-stone-950/80 text-cyan-200 text-[9px] font-black">${draftCount}</span>`;
           } else {
             btn.textContent = key;
             btn.className = isCurrentActive
-              ? 'shrink-0 px-2.5 py-0.5 rounded-md font-black text-[10px] bg-amber-400 text-stone-950 border border-amber-100 shadow transition'
+              ? 'shrink-0 px-2.5 py-1 rounded-md font-black text-[10px] bg-amber-400 text-stone-950 border border-amber-100 shadow transition'
               : 'shrink-0 px-2.5 py-1 rounded-md font-bold text-[10px] bg-stone-900/90 text-amber-200/85 border border-amber-900/50 active:scale-95 transition';
           }
           const startLongPress = () => {
