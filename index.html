@@ -2590,9 +2590,9 @@
     };
 
     const CHORD_GENRES = [
-      { id: 'all', label: 'ALL', chords: null },
-      { id: 'major', label: 'MAJOR', chords: ['C', 'G', 'D', 'E', 'A', 'B', 'F', 'F#', 'Bb'] },
-      { id: 'minor', label: 'MINOR', chords: ['Am', 'Em', 'Dm', 'Bm', 'F#m', 'G#m7/B', 'Gm/D', 'Gm6/E'] },
+      { id: 'all', label: 'All', chords: null },
+      { id: 'major', label: 'Major', chords: ['C', 'G', 'D', 'E', 'A', 'B', 'F', 'F#', 'Bb'] },
+      { id: 'minor', label: 'Minor', chords: ['Am', 'Em', 'Dm', 'Bm', 'F#m', 'G#m7/B', 'Gm/D', 'Gm6/E'] },
       { id: 'seventh', label: '7th系', chords: ['G7', 'E7', 'A7', 'D7', 'B7', 'C7', 'F7'] },
       { id: 'maj7_m7', label: 'M7/m7', chords: ['Cmaj7', 'Gmaj7', 'Amaj7', 'Dmaj7', 'Emaj7', 'Fmaj7', 'Am7', 'Dm7', 'Em7', 'Bm7', 'F#m7'] },
       { id: 'sus_add9', label: 'sus/add9', chords: ['Cadd9', 'Gadd9', 'Dadd9', 'Dsus4', 'Dsus2', 'Asus4', 'Asus2', 'Esus4'] },
@@ -2601,7 +2601,7 @@
     ];
 
     const PROGRESSION_GENRES = [
-      { id: 'latin', genreLabel: 'ラテン', progressions: [
+      { id: 'latin', genreLabel: 'Latin', progressions: [
         { id: 'latin_ras_am', name: 'ラスゲアードAm (Am-G-F-E7)', chords: ['Am', 'G', 'F', 'E7'] },
         { id: 'latin_golpe_e7', name: 'ゴルペ火柱E7 (E7-Am-D7-G7)', chords: ['E7', 'Am', 'D7', 'G7'] },
         { id: 'latin_fandango_dm', name: 'ファンダンゴDm (Dm-A7-Dm-G7)', chords: ['Dm', 'A7', 'Dm', 'G7'] },
@@ -2610,7 +2610,7 @@
         { id: 'latin_b7_fuego', name: 'フエゴB7 (B7-Em-Am-E7)', chords: ['B7', 'Em', 'Am', 'E7'] },
         { id: 'latin_f_caliente', name: '情熱Fバス (F-E7-Am-Dm)', chords: ['F', 'E7', 'Am', 'Dm'] }
       ]},
-      { id: 'standard', genreLabel: '定番', progressions: [
+      { id: 'standard', genreLabel: 'Standard', progressions: [
         { id: 'royal', name: '王道 (C-G-Am-F)', chords: ['C', 'G', 'Am', 'F'] },
         { id: 'canon', name: 'カノン (C-G-Am-Em)', chords: ['C', 'G', 'Am', 'Em'] },
         { id: 'komuro', name: '小室 (Am-F-G-C)', chords: ['Am', 'F', 'G', 'C'] },
@@ -2627,7 +2627,7 @@
         { id: 'ballad_g', name: 'バラード (Gmaj7-D/F#-Em7-Cadd9)', chords: ['Gmaj7', 'D/F#', 'Em7', 'Cadd9'] },
         { id: 'aug_climb', name: 'ドラマ昇降 (C-Eaug-Am7-F7)', chords: ['C', 'Eaug', 'Am7', 'F7'] }
       ]},
-      { id: 'rock', genreLabel: 'ロック', progressions: [
+      { id: 'rock', genreLabel: 'Rock', progressions: [
         { id: 'rock_e', name: 'ロック王道 (E-A-D-A)', chords: ['E', 'A', 'D', 'A'] },
         { id: 'rock_riff', name: 'パワーリフ (E-G-A-E)', chords: ['E', 'G', 'A', 'E'] },
         { id: 'rock_a_sus', name: 'ドライブA (A-Asus4-D-E7)', chords: ['A', 'Asus4', 'D', 'E7'] },
@@ -2636,14 +2636,14 @@
         { id: 'surf_c', name: 'サーフ (C-Am-Dm-G7)', chords: ['C', 'Am', 'Dm', 'G7'] },
         { id: 'andalusian', name: 'アンダルシア (Am-G/B-C-E7)', chords: ['Am', 'G/B', 'C', 'E7'] }
       ]},
-      { id: 'surf_oldies', genreLabel: 'オールディーズ', progressions: [
+      { id: 'surf_oldies', genreLabel: 'Oldies', progressions: [
         { id: 'surf_walk_e', name: 'テケテケE (E-Eaug-A-E7)', chords: ['E', 'Eaug', 'A', 'E7'] },
         { id: 'oldies_68_c', name: '50sバラード (C-Am-F-G7)', chords: ['C', 'Am', 'F', 'G7'] },
         { id: 'twist_a', name: 'ツイストA (A-Asus2-D7-E7)', chords: ['A', 'Asus2', 'D7', 'E7'] },
         { id: 'oldies_bb', name: 'オールディーズBb (Bb-Gm/D-C7-F7)', chords: ['Bb', 'Gm/D', 'C7', 'F7'] },
         { id: 'standbyme', name: '50s洋楽 (Cmaj7-Am7-Fmaj7-G7)', chords: ['Cmaj7', 'Am7', 'Fmaj7', 'G7'] }
       ]},
-      { id: 'blues', genreLabel: 'ブルース', progressions: [
+      { id: 'blues', genreLabel: 'Blues', progressions: [
         { id: 'blues_12e7', name: '12小節E7 (E7-A7-B7)', chords: ['E7', 'E7', 'E7', 'E7', 'A7', 'A7', 'E7', 'E7', 'B7', 'A7', 'E7', 'B7'] },
         { id: 'blues_12a7', name: '12小節A7 (A7-D7-E7)', chords: ['A7', 'D7', 'A7', 'A7', 'D7', 'D7', 'A7', 'A7', 'E7', 'D7', 'A7', 'E7'] },
         { id: 'blues_12g7', name: 'シカゴG7 (G7-C7-D7)', chords: ['G7', 'C7', 'G7', 'G7', 'C7', 'C7', 'G7', 'G7', 'D7', 'C7', 'G7', 'D7'] },
@@ -2653,7 +2653,7 @@
         { id: 'blues_min_am7', name: 'マイナーBL (Am7-Dm7-E7)', chords: ['Am7', 'Dm7', 'Am7', 'Am7', 'Dm7', 'Dm7', 'Am7', 'Am7', 'E7', 'Dm7', 'Am7', 'E7'] },
         { id: 'blues_turn_e', name: 'ターンアラウンドE (E7-A7-D7-B7)', chords: ['E7', 'A7', 'D7', 'B7'] }
       ]},
-      { id: 'jazz', genreLabel: 'ジャズ', progressions: [
+      { id: 'jazz', genreLabel: 'Jazz', progressions: [
         { id: 'jazz_251_c', name: '2-5-1 in C (Dm7-G7-Cmaj7-Am7)', chords: ['Dm7', 'G7', 'Cmaj7', 'Am7'] },
         { id: 'jazz_251_g', name: '2-5-1 in G (Am7-D7-Gmaj7-Em7)', chords: ['Am7', 'D7', 'Gmaj7', 'Em7'] },
         { id: 'jazz_251_a', name: '2-5-1 in A (Bm7-E7-Amaj7-F#m7)', chords: ['Bm7', 'E7', 'Amaj7', 'F#m7'] },
@@ -2663,7 +2663,7 @@
         { id: 'jazz_rhythm_c', name: '循環Rhythm (Cmaj7-Am7-Dm7-G7)', chords: ['Cmaj7', 'Am7', 'Dm7', 'G7'] },
         { id: 'jazz_minor_251', name: 'マイナー2-5 (Dm7-Bdim-E7-Am7)', chords: ['Dm7', 'Bdim', 'E7', 'Am7'] }
       ]},
-      { id: 'folk_celtic', genreLabel: 'フォーク・ケルト', progressions: [
+      { id: 'folk_celtic', genreLabel: 'Folk', progressions: [
         { id: 'celtic_g', name: 'アイリッシュ (G-C/G-D-G)', chords: ['G', 'C/G', 'D', 'G'] },
         { id: 'celtic_em_d', name: 'ケルト旅立ち (Em-D-C-B7)', chords: ['Em', 'D', 'C', 'B7'] },
         { id: 'celtic_reel_am', name: 'ケルティック・リール (Am-G-F-E7)', chords: ['Am', 'G', 'F', 'E7'] },
@@ -2672,7 +2672,7 @@
         { id: 'folk_jig_am', name: 'アイリッシュ・ジグ (Am-C-G-Am)', chords: ['Am', 'C', 'G', 'Am'] },
         { id: 'folk_highland_g', name: 'ハイランドG (G-Em-C-D/F#)', chords: ['G', 'Em', 'C', 'D/F#'] }
       ]},
-      { id: 'classical', genreLabel: 'クラシック', progressions: [
+      { id: 'classical', genreLabel: 'Classic', progressions: [
         { id: 'class_pachelbel', name: 'パッヘルベル風 (C-G-Am-Em-F-C-F-G)', chords: ['C', 'G', 'Am', 'Em', 'F', 'C', 'F', 'G'] },
         { id: 'class_romanesca', name: 'ロマネスカ (C-G/B-Am-Em-F-C-Dm7-G7)', chords: ['C', 'G/B', 'Am', 'Em', 'F', 'C', 'Dm7', 'G7'] },
         { id: 'class_andalus_cl', name: 'アンダルシア古典 (Am-G/B-C-E7)', chords: ['Am', 'G/B', 'C', 'E7'] },
@@ -2681,7 +2681,7 @@
         { id: 'class_elegy_am', name: '哀愁のロマンス (Am-Dm-E7-Am)', chords: ['Am', 'Dm', 'E7', 'Am'] },
         { id: 'class_baroque_dm', name: 'バロックDm (Dm-A7-Dm-C7-F-Bb-E7-A7)', chords: ['Dm', 'A7', 'Dm', 'C7', 'F', 'Bb', 'E7', 'A7'] }
       ]},
-      { id: 'practice', genreLabel: '基礎', progressions: [
+      { id: 'practice', genreLabel: 'Basic', progressions: [
         { id: 'basic_circ', name: '循環 (C-Dm7-G7-Am7)', chords: ['C', 'Dm7', 'G7', 'Am7'] },
         { id: 'basic_cdemg', name: '上昇進行 (C-D-Em-G)', chords: ['C', 'D', 'Em', 'G'] },
         { id: 'sus_resolve', name: 'sus解決 (Dsus4-D-Asus4-A)', chords: ['Dsus4', 'D', 'Asus4', 'A'] },
@@ -2690,37 +2690,37 @@
         { id: 'dim_walk', name: 'dim基礎 (C-Cdim7-Dm7-G7)', chords: ['C', 'Cdim7', 'Dm7', 'G7'] },
         { id: 'minor_loop', name: 'マイナー往復 (Am-Em)', chords: ['Am', 'Em', 'Am', 'Em'] }
       ]},
-      { id: 'custom', genreLabel: 'カスタム', progressions: [] }
+      { id: 'custom', genreLabel: 'Custom', progressions: [] }
     ];
 
     const STROKE_GENRES = [
-      { id: 'standard', genreLabel: '定番', patterns: [
+      { id: 'standard', genreLabel: 'Standard', patterns: [
         { id: '8beat_standard', label: '8ビート(王道)', steps: ['DA', '-', 'DG', '-', 'D', '-', 'UG', '-', '-', '-', 'UA', '-', 'D', '-', 'UG', '-'] },
         { id: '16beat_groove', label: '16ビート', steps: ['DA', '-', 'DG', 'UG', 'DA', '-', 'DG', 'UG', '-', 'UA', 'DG', 'UG', 'DA', '-', 'U', 'UG'] },
         { id: '4beat_down', label: '4分ダウン', steps: ['DA', '-', '-', '-', 'DG', '-', '-', '-', 'DA', '-', '-', '-', 'D', '-', 'UG', '-'] },
         { id: 'shuffle_pop', label: 'シャッフル', swing: true, steps: ['DA', '-', 'UG', '-', 'DA', '-', 'UG', '-', 'DA', '-', 'UG', '-', 'DA', '-', 'U', '-'] }
       ]},
-      { id: 'pops', genreLabel: 'ポップス', patterns: [
+      { id: 'pops', genreLabel: 'Pops', patterns: [
         { id: 'jpop_16_sync', label: 'J-POP王道16', steps: ['DA', '-', '-', 'UG', 'D', '-', 'UA', '-', '-', 'UG', 'DA', 'UG', 'D', '-', 'U', 'UG'] },
         { id: 'pops_bright_8', label: '爽やか8ビート', steps: ['D', '-', 'DG', '-', 'DA', '-', 'U', '-', '-', 'UG', 'UA', '-', 'DA', '-', 'U', 'UG'] },
         { id: 'pops_bounce', label: '跳ねポップス', swing: true, steps: ['DA', '-', 'UG', '-', 'DS', '-', 'UA', '-', 'D', '-', 'UG', '-', 'DS', '-', 'U', '-'] },
         { id: 'pops_acoustic_mix', label: 'アコースティックPOP', steps: ['ARP0', '-', 'DG', 'UG', 'DA', '-', 'U', '-', 'ARP0', '-', 'UA', '-', 'DG', 'UG', 'U', '-'] }
       ]},
-      { id: 'rock', genreLabel: 'ロック', patterns: [
+      { id: 'rock', genreLabel: 'Rock', patterns: [
         { id: 'rock_backbeat_8', label: 'ロック8ビート', steps: ['D', '-', 'DG', '-', 'DA', '-', 'DG', '-', 'D', '-', 'DG', '-', 'DA', '-', 'U', 'UG'] },
         { id: 'rock_hard_drive', label: 'ハードドライブ', steps: ['DA', '-', 'DG', 'UG', 'DA', '-', 'DG', '-', '-', 'UG', 'UA', '-', 'DA', '-', 'U', 'UG'] },
         { id: 'rock_riff_chop', label: 'パワーリフ刻み', steps: ['ARP0', '-', 'DA', '-', 'X', '-', 'DS', 'UG', 'ARP0', '-', 'DA', '-', 'X', '-', 'DA', 'U'] },
         { id: 'rock_arena_anthem', label: 'アリーナロック', steps: ['DA', '-', '-', 'UG', 'DA', '-', 'DG', 'UG', 'D', '-', 'DA', '-', 'DG', 'UG', 'U', '-'] },
         { id: 'rock_garage_16', label: 'ガレージ16', steps: ['DA', '-', 'UG', 'DG', 'DA', '-', 'UG', 'DA', '-', 'UG', 'DG', 'UG', 'DA', '-', 'U', 'UG'] }
       ]},
-      { id: 'country_folk', genreLabel: 'カントリー・フォーク', patterns: [
+      { id: 'country_folk', genreLabel: 'Folk', patterns: [
         { id: 'country_gallop', label: 'ギャロッピング', swing: true, steps: ['ARP0', '-', 'UG', '-', 'DA', '-', 'UG', '-', 'ARP1', '-', 'UG', '-', 'DA', '-', 'U', '-'] },
         { id: 'rockabilly_thump', label: 'ロカビリー', swing: true, steps: ['ARP0', '-', 'ARP2', '-', 'DS', '-', 'ARP1', '-', 'ARP0', '-', 'ARP2', '-', 'DS', '-', 'UA', '-'] },
         { id: 'country_boom_chick', label: 'カントリー2ビート', steps: ['ARP0', '-', '-', '-', 'DA', '-', 'UG', '-', 'ARP1', '-', '-', '-', 'DA', '-', 'U', 'UG'] },
         { id: 'folk_strumming', label: 'フォークストローク', steps: ['DA', '-', 'DG', '-', 'DA', '-', 'U', '-', 'DG', '-', 'UA', '-', 'D', '-', 'UG', '-'] },
         { id: 'bluegrass_drive', label: 'ブルーグラス', steps: ['ARP0', '-', 'D', 'UG', 'ARP1', '-', 'DA', 'UG', 'ARP0', '-', 'D', 'UG', 'ARP2', '-', 'DA', 'U'] }
       ]},
-      { id: 'funk_ska', genreLabel: 'ファンク・スカ', patterns: [
+      { id: 'funk_ska', genreLabel: 'Funk', patterns: [
         { id: 'reggae_one_drop', label: 'レゲエ・ワンドロップ', steps: ['-', '-', '-', '-', '-', '-', 'DS', '-', '-', '-', '-', '-', '-', '-', 'DS', '-'] },
         { id: 'reggae_steppers', label: 'レゲエ・ステッパーズ', steps: ['-', '-', 'DS', '-', '-', '-', 'DS', '-', '-', '-', 'DS', '-', '-', '-', 'DS', '-'] },
         { id: 'ska_upbeat', label: 'スカ・スチャスチャ', steps: ['X', '-', 'UA', '-', 'X', '-', 'US', '-', 'X', '-', 'UA', '-', 'X', '-', 'US', '-'] },
@@ -2728,33 +2728,33 @@
         { id: 'funk_cutting_16', label: 'ファンクカッティング', steps: ['DS', '-', 'X', 'UG', 'X', '-', 'DS', 'UA', '-', 'UG', 'X', 'UG', 'X', '-', 'DS', 'UA'] },
         { id: 'funk_jb_groove', label: 'ジェームス風16', steps: ['DS', '-', '-', 'UG', 'X', '-', 'DS', '-', '-', 'UG', 'DS', '-', 'X', '-', 'DS', 'UA'] }
       ]},
-      { id: 'waltz_ballad', genreLabel: 'ワルツ・バラード', patterns: [
+      { id: 'waltz_ballad', genreLabel: 'Waltz', patterns: [
         { id: 'waltz_34_strum', label: '3拍子ワルツ', steps: ['ARP0', '-', '-', '-', 'DG', '-', 'UG', '-', 'DG', '-', 'UG', '-'] },
         { id: 'waltz_34_arp', label: 'ワルツ・アルペジオ', steps: ['ARP0', '-', 'ARP1', '-', 'ARP2', '-', 'ARP3', '-', 'ARP2', '-', 'ARP1', '-'] },
         { id: 'slow_ballad_16', label: 'スローバラード', steps: ['DA', '-', '-', '-', 'ARP2', '-', 'DG', 'UG', 'D', '-', 'ARP1', '-', 'DG', '-', 'UG', '-'] },
         { id: 'ballad_68_flow', label: '6/8バラード', steps: ['ARP0', '-', 'ARP1', 'ARP2', '-', 'ARP3', 'D', '-', 'ARP2', 'ARP1', '-', 'UG'] }
       ]},
-      { id: 'blues', genreLabel: 'ブルース', patterns: [
+      { id: 'blues', genreLabel: 'Blues', patterns: [
         { id: 'blues_shuffle_128', label: 'ブルースシャッフル', swing: true, steps: ['DA', '-', 'UG', '-', 'DA', '-', 'UG', '-', 'DA', '-', 'UG', '-', 'DA', '-', 'U', '-'] },
         { id: 'blues_slow_68', label: 'スローブルース', steps: ['ARP0', '-', 'ARP1', 'ARP2', '-', 'ARP3', 'DA', '-', 'UG', '-', 'ARP1', 'ARP2', 'D', '-', 'UG', '-'] },
         { id: 'blues_texas_drive', label: 'テキサス・シャッフル', swing: true, steps: ['DA', '-', 'UG', 'DG', 'DA', '-', 'UG', '-', 'DA', '-', 'UG', 'DG', 'DA', '-', 'U', 'UG'] },
         { id: 'blues_turnaround_chop', label: 'ブルース刻み', swing: true, steps: ['ARP0', '-', 'UG', '-', 'DS', '-', 'UA', '-', 'ARP1', '-', 'UG', '-', 'DS', '-', 'UA', '-'] },
         { id: 'blues_delta_pick', label: 'デルタ・オルタネイト', steps: ['ARP0', '-', 'ARP2', '-', 'ARP1', '-', 'ARP3', '-', 'ARP0', '-', 'ARP2', 'UG', 'DA', '-', 'UG', '-'] }
       ]},
-      { id: 'jazz', genreLabel: 'ジャズ', patterns: [
+      { id: 'jazz', genreLabel: 'Jazz', patterns: [
         { id: 'jazz_four_comp', label: 'ジャズ4ビート', steps: ['ARP0', '-', '-', 'UG', 'D', '-', '-', 'UG', 'ARP1', '-', '-', 'UG', 'D', '-', 'U', '-'] },
         { id: 'jazz_charleston', label: 'チャールストンcomp', steps: ['DA', '-', '-', '-', '-', '-', 'D', '-', '-', '-', '-', 'UG', 'D', '-', '-', '-'] },
         { id: 'jazz_bossa_comp', label: 'ジャズボサノバ', steps: ['ARP0', '-', '-', 'D', '-', '-', 'ARP1', '-', 'D', '-', '-', 'UG', 'ARP0', '-', 'D', '-'] },
         { id: 'jazz_waltz_swing', label: 'ジャズワルツ3/4', steps: ['ARP0', '-', '-', 'UG', 'D', '-', '-', 'UG', 'D', '-', '-', 'UG'] },
         { id: 'jazz_ballad_chord_mel', label: 'ジャズバラード響き', steps: ['ARP0', '-', '-', 'ARP1', '-', '-', 'ARP2', '-', 'D', '-', '-', 'ARP1', '-', '-', '-', '-'] }
       ]},
-      { id: 'arpeggio', genreLabel: 'アルペジオ', patterns: [
+      { id: 'arpeggio', genreLabel: 'Arpeggio', patterns: [
         { id: 'arp_8th', label: '8分アルペジオ', steps: ['ARP0', '-', 'ARP1', '-', 'ARP2', '-', 'ARP3', '-', 'ARP2', '-', 'ARP1', '-', 'ARP2', '-', 'ARP3', '-'] },
         { id: 'arp_three_finger', label: 'スリーフィンガー', steps: ['ARP0', '-', 'ARP2', '-', 'ARP1', '-', 'ARP3', '-', 'ARP0', '-', 'ARP2', '-', 'ARP1', '-', 'ARP3', '-'] },
         { id: 'arp_16th_ballad', label: '16分バラード', steps: ['ARP0', 'ARP1', 'ARP2', 'ARP3', 'ARP4', 'ARP3', 'ARP2', 'ARP1', 'ARP0', 'ARP1', 'ARP2', 'ARP3', 'ARP4', 'ARP3', 'ARP2', 'ARP1'] },
         { id: 'arp_cascade', label: '上昇下降アルペ', steps: ['ARP0', '-', 'ARP1', '-', 'ARP2', '-', 'ARP3', '-', 'ARP4', '-', 'ARP3', '-', 'ARP2', '-', 'ARP1', '-'] }
       ]},
-      { id: 'latin', genreLabel: 'ラテン', patterns: [
+      { id: 'latin', genreLabel: 'Latin', patterns: [
         { id: 'latin_ras_abanico', label: 'アバニコ＆ゴルペ', steps: ['RAS4', '-', 'X', 'UG', 'RAS_TRIP', '-', 'UA', '-', 'RAS5', '-', 'X', 'UG', 'RAS4', 'UG', 'UA', '-'] },
         { id: 'latin_ras_rapid', label: '連続ラスゲアード', steps: ['RAS4', 'UG', 'RAS_TRIP', 'UG', 'RAS4', '-', 'X', 'UA', 'RAS5', 'UG', 'RAS4', 'UG', 'RAS_TRIP', 'UG', 'UA', '-'] },
         { id: 'latin_golpe_sync', label: 'ゴルペ＆シンコペ', steps: ['X', '-', 'RAS4', 'UG', '-', 'UA', 'X', 'UG', 'RAS5', '-', 'X', 'UG', 'RAS_TRIP', '-', 'UA', 'UG'] },
@@ -2767,13 +2767,13 @@
         { id: 'latin_samba_batucada', label: 'サンバ', steps: ['DA', '-', 'X', 'UG', 'DA', 'UG', 'X', 'UA', 'DA', '-', 'X', 'UG', 'DA', 'UG', 'UA', 'UG'] },
         { id: 'latin_samba_sync', label: 'サンバ・シンコペ', steps: ['ARP0', '-', 'X', 'UA', 'DG', 'UG', 'X', 'UA', 'ARP1', '-', 'X', 'UA', 'DG', 'UG', 'UA', 'UG'] }
       ]},
-      { id: 'surf_oldies', genreLabel: 'オールディーズ', patterns: [
+      { id: 'surf_oldies', genreLabel: 'Oldies', patterns: [
         { id: 'surf_twang_16', label: 'サーフ・テケテケ', steps: ['ARP0', 'ARP1', 'ARP2', 'ARP3', 'ARP4', 'ARP3', 'ARP2', 'ARP1', 'DA', '-', 'UG', 'UA', 'ARP0', 'ARP2', 'ARP4', 'U'] },
         { id: 'oldies_50s_68', label: '50sオールディーズ', steps: ['ARP0', '-', 'ARP1', 'ARP2', '-', 'UG', 'ARP3', '-', 'ARP2', 'ARP1', '-', 'UA'] },
         { id: 'oldies_doo_wop', label: 'ドゥーワップ8ビート', steps: ['DA', '-', '-', '-', 'DS', '-', 'UG', '-', 'DA', '-', '-', '-', 'DS', '-', 'UA', '-'] },
         { id: 'oldies_rockin_boogie', label: '50sロックン・ビート', steps: ['ARP0', '-', 'UG', '-', 'DA', '-', 'UG', '-', 'ARP1', '-', 'UG', '-', 'DA', '-', 'U', 'UG'] }
       ]},
-      { id: 'custom', genreLabel: 'カスタム', patterns: [] }
+      { id: 'custom', genreLabel: 'Custom', patterns: [] }
     ];
 
     const BASIC_OFF_PATTERN = { id: 'off', label: 'OFF', steps: ['DA', '-', '-', '-', 'DG', '-', '-', '-', 'D', '-', '-', '-', 'DG', '-', '-', '-'] };
