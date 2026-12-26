@@ -6096,8 +6096,8 @@
         else btn.textContent = prog.name;
         if (isNoteModeSelected) { btn.disabled = true; btn.className = `prog-btn shrink-0 px-3 py-1 ${cornerClass} font-bold text-[10px] bg-stone-900/50 text-stone-500 border border-stone-800/40 opacity-45 cursor-not-allowed transition flex items-center gap-1`; }
         else btn.className = isDraft ? `prog-btn shrink-0 px-3 py-1 ${cornerClass} font-black text-[10px] bg-emerald-400 text-stone-950 border border-emerald-100 shadow-lg transition flex items-center gap-1`
-          : (multiOrder !== -1 && selectedCustomProgIds.length > 1 ? `prog-btn shrink-0 px-3 py-1 ${cornerClass} font-black text-[10px] bg-cyan-400 text-stone-950 border border-cyan-100 ring-1 ring-cyan-200 shadow transition flex items-center gap-1`
-            : (isSelected ? `prog-btn shrink-0 px-3 py-1 ${cornerClass} font-black text-[10px] bg-amber-500 text-stone-950 border border-amber-200 ring-1 ring-amber-200 shadow transition flex items-center gap-1`
+          : (multiOrder !== -1 && selectedCustomProgIds.length > 1 ? `prog-btn shrink-0 px-3 py-1 ${cornerClass} font-black text-[10px] leading-none bg-cyan-400 text-stone-950 border border-cyan-100 ring-1 ring-inset ring-cyan-200 shadow transition flex items-center gap-1`
+            : (isSelected ? `prog-btn shrink-0 px-3 py-1 ${cornerClass} font-black text-[10px] leading-none bg-amber-500 text-stone-950 border border-amber-200 ring-1 ring-inset ring-amber-200 shadow transition flex items-center gap-1`
               : `prog-btn shrink-0 px-3 py-1 ${cornerClass} font-bold text-[10px] bg-stone-900/90 text-amber-200/85 border border-amber-900/50 active:scale-95 transition flex items-center gap-1`));
         const consumeLongPress = attachLongPressRegister(btn, () => {
           if (isNoteModeSelected || isDraft || !prog.id) return;
