@@ -2535,6 +2535,7 @@
       'Cadd9(#11)': { sub: 'ADD9 #11', frets: [0, 3, 0, 4, 3, -1], fingers: [0, 2, 0, 4, 3, 0] },
       'Gadd9': { sub: 'ADD 9TH', frets: [3, 0, 2, 0, 2, 3], fingers: [4, 0, 2, 0, 1, 3] },
       'Dadd9': { sub: 'ADD 9TH', frets: [2, 3, 2, 0, -1, 2], fingers: [2, 4, 2, 0, 0, 1] },
+      'Csus4(Simple)': { sub: 'SUS 4TH', frets: [1, 1, 0, -1, 3, -1], fingers: [1, 1, 0, 0, 4, 0] },
       'Dsus4': { sub: 'SUS 4TH', frets: [3, 3, 2, 0, -1, -1], fingers: [3, 2, 1, 0, 0, 0] },
       'Dsus2': { sub: 'SUS 2ND', frets: [0, 3, 2, 0, -1, -1], fingers: [0, 3, 1, 0, 0, 0] },
       'Asus4': { sub: 'SUS 4TH', frets: [0, 3, 2, 2, 0, -1], fingers: [0, 4, 3, 2, 0, 0] },
@@ -2550,6 +2551,7 @@
       'B7': { sub: 'DOM 7TH', frets: [2, 0, 2, 1, 2, -1], fingers: [4, 0, 3, 1, 2, 0] },
       'Fmaj7': { sub: 'MAJ 7TH', frets: [0, 1, 2, 3, -1, -1], fingers: [0, 1, 2, 3, 0, 0] },
       'Cmaj7': { sub: 'MAJ 7TH', frets: [0, 0, 0, 2, 3, -1], fingers: [0, 0, 0, 1, 2, 0] },
+      'Cmaj7(Simple)': { sub: 'MAJ 7TH', frets: [0, 0, 0, -1, 3, -1], fingers: [0, 0, 0, 0, 4, 0] },
       'Cmaj7(#11)': { sub: 'MAJ7 #11', frets: [0, 0, 0, 4, 3, -1], fingers: [0, 0, 0, 4, 3, 0] },
       'Cmaj7(b9,#11)': { sub: 'MAJ7 b9#11', frets: [0, 2, 0, 4, 3, -1], fingers: [0, 1, 0, 4, 3, 0] },
       'Gmaj7': { sub: 'MAJ 7TH', frets: [2, 0, 0, 0, 2, 3], fingers: [1, 0, 0, 0, 2, 3] },
@@ -2590,8 +2592,8 @@
       { id: 'major', label: 'Major', chords: ['Bb', 'F', 'C', 'G', 'D', 'E', 'A', 'B', 'F#'] },
       { id: 'minor', label: 'Minor', chords: ['Gm', 'Gm(Simple)', 'Dm', 'Am', 'Em', 'Bm', 'F#m'] },
       { id: 'seventh', label: '7th系', chords: ['F7', 'C7', 'G7', 'G7(Omit3)', 'D7', 'E7', 'A7', 'B7'] },
-      { id: 'maj7_m7', label: 'M7/m7', chords: ['Fmaj7', 'Cmaj7', 'Cmaj7(#11)', 'Cmaj7(b9,#11)', 'Gmaj7', 'Dmaj7', 'Amaj7', 'Emaj7', 'F#m7', 'Dm7', 'Am7', 'Em7', 'Em7(Simple)', 'Bm7'] },
-      { id: 'sus_add9', label: 'sus/add9', chords: ['Cadd9', 'Cadd9(#11)', 'Gadd9', 'Dadd9', 'Dsus4', 'Dsus2', 'Asus4', 'Asus2', 'Esus4'] },
+      { id: 'maj7_m7', label: 'M7/m7', chords: ['Fmaj7', 'Cmaj7', 'Cmaj7(Simple)', 'Cmaj7(#11)', 'Cmaj7(b9,#11)', 'Gmaj7', 'Dmaj7', 'Amaj7', 'Emaj7', 'F#m7', 'Dm7', 'Am7', 'Em7', 'Em7(Simple)', 'Bm7'] },
+      { id: 'sus_add9', label: 'sus/add9', chords: ['Cadd9', 'Cadd9(#11)', 'Gadd9', 'Dadd9', 'Csus4(Simple)', 'Dsus4', 'Dsus2', 'Asus4', 'Asus2', 'Esus4'] },
       { id: 'dim_aug', label: 'dim/aug', chords: ['Cdim7', 'Bdim', 'D#dim7', 'Eaug', 'Gaug'] },
       { id: 'slash', label: '分数/転回', chords: ['F/G', 'C/G', 'C/B', 'G/B', 'D/F#', 'A/G', 'E/G#', 'Gm/D', 'Gm6/E', 'G#m7/B', 'Am7/G', 'Em/A', 'A7/G', 'Fmaj7/A', 'Cadd9/E', 'Dadd9/F#'] }
     ];
